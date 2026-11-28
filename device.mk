@@ -43,7 +43,7 @@ PRODUCT_SOONG_NAMESPACES += \
 # Audio
 PRODUCT_PACKAGES += \
     android.hardware.audio.effect@7.0-impl \
-    android.hardware.audio.service.mediatek \
+    android.hardware.audio.service.kj7 \
     android.hardware.soundtrigger@2.3-impl \
     audio.bluetooth.mt6789 \
     android.hardware.bluetooth.audio-impl \
