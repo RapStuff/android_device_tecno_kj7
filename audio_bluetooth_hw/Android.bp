@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 cc_library_shared {
-    name: "audio.bluetooth.kj7",
-    stem: "audio.bluetooth.default",
-    overrides: ["audio.bluetooth.default"],
+    name: "audio.bluetooth.mt6789",
     defaults: [
         "latest_android_hardware_audio_common_ndk_shared",
         "latest_android_hardware_bluetooth_audio_ndk_shared",

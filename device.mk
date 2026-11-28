@@ -45,7 +45,7 @@ PRODUCT_PACKAGES += \
     android.hardware.audio.effect@7.0-impl \
     android.hardware.audio.service.mediatek \
     android.hardware.soundtrigger@2.3-impl \
-    audio.bluetooth.kj7 \
+    audio.bluetooth.mt6789 \
     android.hardware.bluetooth.audio-impl \
     audio.r_submix.default \
     audio.usb.default \
