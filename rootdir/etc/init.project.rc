@@ -129,6 +129,13 @@ on property:sys.boot_completed=1
     write /sys/devices/platform/charger/enable_meta_current_limit 0
     write /sys/devices/platform/charger/enable_sc 0
     write /sys/devices/platform/charger/sc_ibat_limit 7000
+    write /sys/devices/platform/charger/fast_chg_indicator 1
+
+on charger
+    write /sys/devices/platform/charger/enable_meta_current_limit 0
+    write /sys/devices/platform/charger/enable_sc 0
+    write /sys/devices/platform/charger/sc_ibat_limit 7000
+    write /sys/devices/platform/charger/fast_chg_indicator 1
 #SPD: modify for swap zram write-back by zihan.ju at 20230922 start
 on property:sys.boot_completed=1 && property:persist.vendor.swapfile_enable=true && property:ro.vendor.memfusion2_2.support=true
     swapon_all /vendor/etc/memfusion2/fstab.enableswap_wb
