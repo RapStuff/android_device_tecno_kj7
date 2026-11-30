@@ -8,6 +8,12 @@ genfscon sysfs /devices/virtual/sub_torch/sub_torch/sub_torch_level u:object_r:s
 
 # Charging Control
 genfscon sysfs /devices/platform/charger/bypass_charger u:object_r:sysfs_bypass_charger:s0
+genfscon sysfs /devices/platform/charger/tran_battery_cycle u:object_r:sysfs_bat_cycle:s0
+genfscon sysfs /devices/platform/charger/reset_nv_battery_cycle u:object_r:sysfs_bat_cycle:s0
+genfscon sysfs /devices/platform/charger/battery_health_level u:object_r:sysfs_bat_cycle:s0
+genfscon sysfs /devices/platform/charger/battery_health_percent u:object_r:sysfs_bat_cycle:s0
+genfscon sysfs /devices/platform/charger/cycle_test u:object_r:sysfs_bat_cycle:s0
+genfscon sysfs /devices/platform/charger/ffc_status_cv u:object_r:sysfs_bat_cycle:s0
 
 # Power supply sysfs for charger_vendor / health HAL
 genfscon sysfs /devices/platform/mtk_ctd/power_supply u:object_r:sysfs_batteryinfo:s0
