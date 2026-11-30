@@ -6,10 +6,17 @@ type proc_gesture_function, fs_type, proc_type;
 type proc_fingerprint_status, fs_type, proc_type;
 type sysfs_lcm_hbm, fs_type, sysfs_type;
 
-# Camera Watermark & Torch
+# Camera Watermark, Algo Data & Sysfs
 type vendor_watermark_data_file, file_type, data_file_type;
+type transsion_camera_data_file, file_type, data_file_type;
+type vendor_arcsoft_data_file, file_type, data_file_type;
+type transsion_camera_data_meghumaneffect_file, file_type, data_file_type;
+type transsion_camera_meghdr_file, file_type, data_file_type;
+type vendor_megvii_data_file, file_type, data_file_type;
 type sysfs_torch_file, fs_type, sysfs_type;
 type sysfs_sub_torch_file, fs_type, sysfs_type;
+type sysfs_tran_cam_file, fs_type, sysfs_type;
+type tran_imgsensor_info_file, fs_type, sysfs_type;
 
 # Fingerprint
 type sysfs_fp_name_path, fs_type, sysfs_type;

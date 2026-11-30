@@ -70,17 +70,31 @@ allow mtk_hal_camera hal_trancamserver_hwservice:hwservice_manager find;
 binder_call(mtk_hal_camera, trancamserver)
 binder_call(trancamserver, mtk_hal_camera)
 allow mtk_hal_camera trancamserver:fd use;
+binder_call(cameraserver, trancamserver)
+binder_call(trancamserver, cameraserver)
+allow cameraserver hal_trancamserver_hwservice:hwservice_manager find;
+allow cameraserver trancamserver:fd use;
 binder_call(system_server, trancamserver)
 allow system_server hal_trancamserver_hwservice:hwservice_manager find;
 
-# Camera Watermark
+# Camera Watermark & Algo Working Dirs
 allow mtk_hal_camera vendor_watermark_data_file:dir rw_dir_perms;
 allow mtk_hal_camera vendor_watermark_data_file:file create_file_perms;
+allow mtk_hal_camera transsion_camera_data_file:dir rw_dir_perms;
+allow mtk_hal_camera transsion_camera_data_file:file create_file_perms;
+allow mtk_hal_camera vendor_arcsoft_data_file:dir rw_dir_perms;
+allow mtk_hal_camera vendor_arcsoft_data_file:file create_file_perms;
+allow mtk_hal_camera transsion_camera_data_meghumaneffect_file:dir rw_dir_perms;
+allow mtk_hal_camera transsion_camera_data_meghumaneffect_file:file create_file_perms;
+allow mtk_hal_camera transsion_camera_meghdr_file:dir rw_dir_perms;
+allow mtk_hal_camera transsion_camera_meghdr_file:file create_file_perms;
+allow mtk_hal_camera vendor_megvii_data_file:dir rw_dir_perms;
+allow mtk_hal_camera vendor_megvii_data_file:file create_file_perms;
 get_prop(mtk_hal_camera, vendor_transsion_camera_watermark_support_prop)
 
 # Camera Torch sysfs (prevents FORTIFY: fscanf: null FILE* crash in Hal3ARawImp::uninit)
-allow mtk_hal_camera sysfs_torch_file:file rw_file_perms;
-allow mtk_hal_camera sysfs_sub_torch_file:file rw_file_perms;
+allow { cameraserver mtk_hal_camera platform_app system_app system_server } sysfs_torch_file:file rw_file_perms;
+allow { cameraserver mtk_hal_camera platform_app system_app system_server } sysfs_sub_torch_file:file rw_file_perms;
 
 # Hwservicemanager prop reads for Transsion / MTK HAL daemons
 get_prop(trancamserver, hwservicemanager_prop)
@@ -95,7 +109,10 @@ allow hal_audio_default sysfs_batteryinfo:file r_file_perms;
 
 # Camera HAL & PQ HAL
 set_prop(mtk_hal_camera, vendor_mtk_seninf_prop)
+allow mtk_hal_camera self:process execmem;
 allow mtk_hal_camera sysfs:file r_file_perms;
+allow mtk_hal_camera sysfs_tran_cam_file:file rw_file_perms;
+allow mtk_hal_camera tran_imgsensor_info_file:file rw_file_perms;
 dontaudit mtk_hal_camera shell_data_file:dir search;
 dontaudit mtk_hal_camera default_prop:file read;
 allow mtk_hal_pq mnt_vendor_file:dir search;
