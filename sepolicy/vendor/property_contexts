@@ -12,8 +12,16 @@ persist.vendor.gf.                       u:object_r:vendor_fingerprint_prop:s0
 persist.vendor.goodix.                   u:object_r:vendor_fingerprint_prop:s0
 
 # Camera
-ro.vendor.transsion.camera_watermark     u:object_r:vendor_transsion_camera_watermark_support_prop:s0
-vendor.debug.seninf.hs_trail             u:object_r:vendor_mtk_seninf_prop:s0
+ro.vendor.transsion.camera_watermark          u:object_r:vendor_transsion_camera_watermark_support_prop:s0
+vendor.debug.seninf.hs_trail                  u:object_r:vendor_mtk_seninf_prop:s0
+ro.vendor.camkit_enabled                      u:object_r:vendor_tran_camera_prop:s0
+ro.vendor.camera_tran_fake_stereo_support     u:object_r:vendor_tran_camera_prop:s0
+ro.vendor.camera.isp.support.colorspace       u:object_r:vendor_tran_camera_prop:s0
+ro.vendor.camera3.zsl.default                 u:object_r:vendor_tran_camera_prop:s0
+vendor.camera.mdp.                            u:object_r:vendor_tran_camera_prop:s0
+persist.vendor.camera.enableAdvanceFeatures   u:object_r:vendor_tran_camera_prop:s0
+persist.vendor.camera.multicam                u:object_r:vendor_tran_camera_prop:s0
+persist.vendor.camera.picturesize.limit.enable u:object_r:vendor_tran_camera_prop:s0
 
 # Charging
 persist.vendor.mediatek.fast_charging.support u:object_r:vendor_mtk_fast_charging_support_prop:s0
