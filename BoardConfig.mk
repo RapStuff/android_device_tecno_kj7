@@ -157,6 +157,12 @@ WIFI_DRIVER_FW_PATH_P2P := "P2P"
 WIFI_DRIVER_STATE_CTRL_PARAM := "/dev/wmtWifi"
 WIFI_DRIVER_STATE_ON := "1"
 WIFI_DRIVER_STATE_OFF := "0"
+
+# Stock KJ7 firmware reserves ap1 for a concurrent SoftAP interface. The
+# bundled MTK gen4m driver exposes AP/DBDC support; make the Android 17 AIDL
+# Wi-Fi HAL advertise the vendor's STA + AP mode as well as STA + P2P.
+WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}}, {{{STA}, 1}, {{P2P}, 1}}
+
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
 include vendor/tecno/kj7/BoardConfigVendor.mk
