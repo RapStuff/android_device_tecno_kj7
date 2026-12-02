@@ -26,6 +26,20 @@
 # Vibrator
 /(vendor|system/vendor)/bin/hw/android\.hardware\.vibrator-service\.richtap                   u:object_r:hal_vibrator_default_exec:s0
 /dev/aw8697_haptic                                                                            u:object_r:vibrator_device:s0
+/sys/devices/platform/11d02000.i2c/i2c-3/3-005a/leds/vibrator_single(/.*)?                  u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/11d00000.i2c/i2c-8/8-0058/leds/vibrator_single(/.*)?                  u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/11d00000.i2c/i2c-8/8-0034/leds/vibrator_single(/.*)?                  u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/11d02000.i2c/i2c-3/3-005a/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/1101a000.i2c/i2c-6/6-005a/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/11017000.i2c/i2c-5/5-0058/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/11017000.i2c/i2c-5/5-0034/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/1101a000.i2c/i2c-6/6-0058/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/1101a000.i2c/i2c-6/6-0034/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/11d04000.i2c/i2c-7/7-005a/leds/vibrator_single(/.*)?             u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/odm/odm:vibrator@0/leds/vibrator(/.*)?                                  u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/odm/odm:vibrator@0/leds/vibrator_r(/.*)?                                u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/odm/odm:vibrator@0/leds/vibrator_l(/.*)?                                u:object_r:sysfs_vibrator:s0
+/sys/class/leds/vibrator/gain                                                               u:object_r:sysfs_vibrator:s0
 
 # Sensors
 /dev/elliptic[0-9]*                                                                           u:object_r:elliptic_device:s0
