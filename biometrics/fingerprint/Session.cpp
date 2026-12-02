@@ -794,14 +794,17 @@ void Session::clearLockout(bool clearAttemptCounter) {
 
 void Session::startLockoutTimer(int64_t timeoutMs) {
     mIsLockoutTimerStarted.store(true, std::memory_order_release);
-    std::thread([this, timeoutMs]() {
+    // Keep the binder session alive until the detached timer has stopped using
+    // its state. Other delayed session work uses the same SharedRefBase pattern.
+    auto self = ref<Session>();
+    std::thread([self, timeoutMs]() {
         std::this_thread::sleep_for(std::chrono::milliseconds(timeoutMs));
-        if (!mClosed.load(std::memory_order_acquire) &&
-            !mIsLockoutTimerAborted.load(std::memory_order_acquire)) {
-            clearLockout(false);
+        if (!self->mClosed.load(std::memory_order_acquire) &&
+            !self->mIsLockoutTimerAborted.load(std::memory_order_acquire)) {
+            self->clearLockout(false);
         }
-        mIsLockoutTimerStarted.store(false, std::memory_order_release);
-        mIsLockoutTimerAborted.store(false, std::memory_order_release);
+        self->mIsLockoutTimerStarted.store(false, std::memory_order_release);
+        self->mIsLockoutTimerAborted.store(false, std::memory_order_release);
     }).detach();
 }
 
