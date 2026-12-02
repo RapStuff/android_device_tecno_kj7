@@ -75,31 +75,31 @@
     <integer name="config_pinnerHomePinBytes">62914560</integer>
     <integer name="config_pinnerCameraPinBytes">83886080</integer>
 
-    <!-- Crisp, softer haptic patterns for PMIC regulator ERM vibrator -->
-    <integer name="config_defaultHapticFeedbackIntensity">1</integer>
-    <integer name="config_defaultKeyboardVibrationIntensity">1</integer>
+    <!-- Match stock framework-res and the regulator vibrator HAL. -->
+    <integer name="config_defaultHapticFeedbackIntensity">2</integer>
+    <integer name="config_defaultKeyboardVibrationIntensity">2</integer>
     <integer-array name="config_longPressVibePattern">
         <item>0</item>
-        <item>18</item>
+        <item>30</item>
     </integer-array>
     <integer-array name="config_virtualKeyVibePattern">
         <item>0</item>
-        <item>12</item>
+        <item>20</item>
     </integer-array>
     <integer-array name="config_clockTickVibePattern">
         <item>0</item>
-        <item>8</item>
+        <item>10</item>
     </integer-array>
     <integer-array name="config_doubleClickVibePattern">
         <item>0</item>
-        <item>12</item>
-        <item>35</item>
-        <item>12</item>
+        <item>30</item>
+        <item>100</item>
+        <item>30</item>
     </integer-array>
     <integer-array name="config_defaultNotificationVibePattern">
         <item>0</item>
-        <item>120</item>
-        <item>100</item>
-        <item>120</item>
+        <item>350</item>
+        <item>250</item>
+        <item>350</item>
     </integer-array>
 </resources>
