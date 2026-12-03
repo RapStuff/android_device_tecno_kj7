@@ -644,6 +644,11 @@ on post-fs-data
     #MEG-fullHDR
     mkdir /data/vendor/meg_working_dir 0777 system system
     mkdir /data/vendor/meg_working_dir/anc_fullhdr 0777 system system
+    #ANC YUVNight
+    mkdir /data/vendor/anc_yuvnight 0777 system system
+    mkdir /data/vendor/anc_yuvnight/working_dir 0777 system system
+    #Transsion camera data
+    mkdir /data/vendor/camera 0777 system system
     #MEG-HUMANEFFECT
     mkdir /data/vendor/meghumaneffect 0777 system system
     #watermark 2.0

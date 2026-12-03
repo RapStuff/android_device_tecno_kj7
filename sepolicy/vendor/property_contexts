@@ -22,6 +22,8 @@ vendor.camera.mdp.                            u:object_r:vendor_tran_camera_prop
 persist.vendor.camera.enableAdvanceFeatures   u:object_r:vendor_tran_camera_prop:s0
 persist.vendor.camera.multicam                u:object_r:vendor_tran_camera_prop:s0
 persist.vendor.camera.picturesize.limit.enable u:object_r:vendor_tran_camera_prop:s0
+persist.vendor.camera.privapp.list            u:object_r:vendor_tran_camera_prop:s0
+vendor.camera.aux.packagelist                 u:object_r:vendor_tran_camera_prop:s0
 
 # Charging
 persist.vendor.mediatek.fast_charging.support u:object_r:vendor_mtk_fast_charging_support_prop:s0

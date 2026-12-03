@@ -76,6 +76,7 @@ allow cameraserver hal_trancamserver_hwservice:hwservice_manager find;
 allow cameraserver trancamserver:fd use;
 binder_call(system_server, trancamserver)
 allow system_server hal_trancamserver_hwservice:hwservice_manager find;
+allow system_server trancamserver:fd use;
 
 # Camera Watermark & Algo Working Dirs
 allow mtk_hal_camera vendor_watermark_data_file:dir rw_dir_perms;
@@ -110,6 +111,7 @@ allow hal_audio_default sysfs_batteryinfo:file r_file_perms;
 # Camera HAL & PQ HAL
 set_prop(mtk_hal_camera, vendor_mtk_seninf_prop)
 allow mtk_hal_camera self:process execmem;
+allow mtk_hal_camera unlabeled:filesystem getattr;
 allow mtk_hal_camera sysfs:file r_file_perms;
 allow mtk_hal_camera sysfs_tran_cam_file:file rw_file_perms;
 allow mtk_hal_camera tran_imgsensor_info_file:file rw_file_perms;
