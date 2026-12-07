@@ -60,6 +60,8 @@ constexpr const char* kTatChgTypePath = "/sys/class/power_supply/tran-auto-test/
 constexpr const char* kTatTaPowerPath = "/sys/class/power_supply/tran-auto-test/ta_power";
 constexpr const char* kTatVbusPath = "/sys/class/power_supply/tran-auto-test/vbus";
 constexpr const char* kTatVtaMeasurePath = "/sys/class/power_supply/tran-auto-test/vta_measure";
+constexpr const char* kTatIbusPath = "/sys/class/power_supply/tran-auto-test/ibus";
+constexpr const char* kTatItaMeasurePath = "/sys/class/power_supply/tran-auto-test/ita_measure";
 
 constexpr int64_t kPicowattsPerWatt = 1000000000000LL;
 constexpr int32_t kDefaultNominal5vMicrovolts = 5000000;
@@ -90,8 +92,9 @@ bool HasActiveUsbTag(const std::string& usb_type, const char* tag) {
 /**
  * KJ7 keeps switching charger psy type as USB even during 33W PE5.0/PD negotiation,
  * while the SC8548 charge pump exposes no online/current_max/voltage_max attributes.
- * Bridge negotiated adapter wattage and VBUS telemetry into HealthInfo so Android
- * reports accurate fast/rapid charging wattage instead of battery instantaneous draw.
+ * Bridge live VBUS/IBUS telemetry (with negotiated adapter wattage fallback) into
+ * HealthInfo so Android reports accurate real-time charging voltage, current, and
+ * wattage on any ROM without framework modifications.
  */
 class Kj7Health final : public Health {
   public:
@@ -153,6 +156,12 @@ class Kj7Health final : public Health {
         int32_t vta_mv = 0;
         ReadSysfsInt(kTatVtaMeasurePath, &vta_mv);
 
+        int32_t tat_ibus_ma = 0;
+        ReadSysfsInt(kTatIbusPath, &tat_ibus_ma);
+
+        int32_t tat_ita_ma = 0;
+        ReadSysfsInt(kTatItaMeasurePath, &tat_ita_ma);
+
         /*
          * Guard against stale adapter_capacity values on standard 5V DCP adapters:
          * require either an active PE5/RFC/PD>=20W/charge-pump signal or elevated VBUS.
@@ -173,36 +182,6 @@ class Kj7Health final : public Health {
                  tat_chg_type == "TC30" || tat_ta_power >= 15 ||
                  (adapter_watts > 0 && adapter_watts < 20 && hv_bus_active));
 
-        if (is_pe5 || is_hv_fast) {
-            health_info->chargerAcOnline = true;
-            health_info->chargerUsbOnline = false;
-
-            int32_t watts = 0;
-            if (tat_ta_power >= (is_pe5 ? 20 : 10)) {
-                watts = tat_ta_power;
-            } else if (adapter_watts > 0 && (hv_bus_active || tat_ta_power <= 0)) {
-                watts = adapter_watts;
-            } else if (tat_ta_power > 0) {
-                watts = tat_ta_power;
-            } else {
-                watts = is_pe5 ? 33 : 18;
-            }
-
-            int32_t voltage_uv = is_pe5 ? 10000000 : ((watts >= 15 || hv_bus_active) ? 9000000 : kDefaultNominal5vMicrovolts);
-            if (vbus_mv >= kHvBusThresholdMillivolts) {
-                voltage_uv = vbus_mv * 1000;
-            } else if (dvchg_uv >= kHvBusThresholdMicrovolts) {
-                voltage_uv = dvchg_uv;
-            } else if (vta_mv >= kHvBusThresholdMillivolts) {
-                voltage_uv = vta_mv * 1000;
-            }
-
-            const int64_t picowatts = static_cast<int64_t>(watts) * kPicowattsPerWatt;
-            health_info->maxChargingVoltageMicrovolts = voltage_uv;
-            health_info->maxChargingCurrentMicroamps = static_cast<int32_t>(picowatts / voltage_uv);
-            return;
-        }
-
         std::string usb_type;
         ReadSysfsString(kChargerUsbTypePath, &usb_type);
 
@@ -219,19 +198,60 @@ class Kj7Health final : public Health {
         const bool is_pd =
                 HasActiveUsbTag(usb_type, "[PD]") || HasActiveUsbTag(usb_type, "[PD_DRP]") ||
                 tat_chg_type == "PD";
-        if (is_dcp || is_pd) {
+        if (is_pe5 || is_hv_fast || is_dcp || is_pd) {
             health_info->chargerAcOnline = true;
             health_info->chargerUsbOnline = false;
         }
 
-        const int32_t voltage_uv =
-                (chg_vmax_uv > 0) ? chg_vmax_uv : kDefaultNominal5vMicrovolts;
-        const int32_t ta_power_ua =
-                (tat_ta_power > 0)
-                        ? static_cast<int32_t>((static_cast<int64_t>(tat_ta_power) * kPicowattsPerWatt) /
-                                               voltage_uv)
-                        : 0;
-        const int32_t current_ua = std::max(std::max(chg_imax_ua, chg_icl_ua), ta_power_ua);
+        int32_t voltage_uv = kDefaultNominal5vMicrovolts;
+        if (vbus_mv > 0) {
+            voltage_uv = vbus_mv * 1000;
+        } else if (dvchg_uv > 0) {
+            voltage_uv = dvchg_uv;
+        } else if (vta_mv > 0) {
+            voltage_uv = vta_mv * 1000;
+        } else if (chg_vmax_uv > 0) {
+            voltage_uv = chg_vmax_uv;
+        } else if (is_pe5) {
+            voltage_uv = 10000000;
+        } else if (is_hv_fast) {
+            voltage_uv = 9000000;
+        }
+
+        int32_t current_ua = 0;
+        if (tat_ibus_ma > 0) {
+            current_ua = tat_ibus_ma * 1000;
+        } else if (tat_ita_ma > 0) {
+            current_ua = tat_ita_ma * 1000;
+        } else if (health_info->batteryCurrentMicroamps > 0 &&
+                   health_info->batteryVoltageMillivolts > 0) {
+            const int64_t bat_pw = static_cast<int64_t>(health_info->batteryVoltageMillivolts) *
+                                   1000LL *
+                                   static_cast<int64_t>(health_info->batteryCurrentMicroamps);
+            current_ua = static_cast<int32_t>(bat_pw / voltage_uv);
+        } else if (is_pe5 || is_hv_fast) {
+            int32_t watts = 0;
+            if (tat_ta_power >= (is_pe5 ? 20 : 10)) {
+                watts = tat_ta_power;
+            } else if (adapter_watts > 0 && (hv_bus_active || tat_ta_power <= 0)) {
+                watts = adapter_watts;
+            } else if (tat_ta_power > 0) {
+                watts = tat_ta_power;
+            } else {
+                watts = is_pe5 ? 33 : 18;
+            }
+            const int64_t picowatts = static_cast<int64_t>(watts) * kPicowattsPerWatt;
+            current_ua = static_cast<int32_t>(picowatts / voltage_uv);
+        } else {
+            const int32_t ta_power_ua =
+                    (tat_ta_power > 0)
+                            ? static_cast<int32_t>(
+                                      (static_cast<int64_t>(tat_ta_power) * kPicowattsPerWatt) /
+                                      voltage_uv)
+                            : 0;
+            current_ua = std::max(std::max(chg_imax_ua, chg_icl_ua), ta_power_ua);
+        }
+
         if (current_ua > 0) {
             health_info->maxChargingVoltageMicrovolts = voltage_uv;
             health_info->maxChargingCurrentMicroamps = current_ua;
