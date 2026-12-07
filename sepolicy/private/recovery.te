@@ -1,0 +1,4 @@
+recovery_only(`
+  set_prop(recovery, recovery_adb_prop)
+  set_prop(recovery, ctl_adbd_prop)
+')
