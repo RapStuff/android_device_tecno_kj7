@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 DEVICE_PATH := device/tecno/kj7
-KJ7_KERNEL_PATH := device/tecno/TECNO-KJ7-kernel
+KJ7_KERNEL_PATH := device/tecno/kj7-kernel
 
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-2a
@@ -56,7 +56,7 @@ BOARD_MKBOOTIMG_ARGS := \
     --dtb_offset 0x47c80000
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_PREBUILT_DTBIMAGE_DIR := $(KJ7_KERNEL_PATH)/dtb
-BOARD_PREBUILT_DTBOIMAGE := $(KJ7_KERNEL_PATH)/dtbo-payload.img
+BOARD_PREBUILT_DTBOIMAGE := $(KJ7_KERNEL_PATH)/dtbo.img
 
 include $(KJ7_KERNEL_PATH)/modules.mk
 
