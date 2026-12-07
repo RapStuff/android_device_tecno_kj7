@@ -4,10 +4,6 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/tecno/kj7/device.mk)
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
-# Private Keys (Release Signing)
-# Included after common_full_phone.mk so keys.mk overrides recovery keys cleanly.
--include vendor/private/keys/keys.mk
-
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 SHINKAI_MAINTAINER := ErOneSoul
 
