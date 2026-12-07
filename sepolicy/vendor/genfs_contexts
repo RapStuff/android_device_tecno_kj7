@@ -8,12 +8,8 @@ genfscon sysfs /devices/virtual/sub_torch/sub_torch/sub_torch_level u:object_r:s
 genfscon sysfs /devices/platform/odm/odm:tran_battery/tran_cam u:object_r:sysfs_tran_cam_file:s0
 genfscon sysfs /devices/virtual/sensordrv/tran_imgsensor/tran_imgsensor_info u:object_r:tran_imgsensor_info_file:s0
 
-# Vibrator HAL paths from the stock vendor policy.  The KJ7 DT exposes the
-# regulator-backed LED under soc:regulator_vibrator; older stock variants use
-# the ODM/regulator alias or the legacy timed_output node.
-genfscon sysfs /devices/platform/soc/soc:regulator_vibrator/leds/vibrator u:object_r:sysfs_vibrator:s0
-genfscon sysfs /devices/platform/odm/odm:vibrator@0/leds/vibrator u:object_r:sysfs_vibrator:s0
-genfscon sysfs /devices/platform/regulator_vibrator/leds/vibrator u:object_r:sysfs_vibrator:s0
+# Legacy timed_output vibrator node (soc:regulator_vibrator, regulator_vibrator,
+# and odm:vibrator@0 are already provided by device/mediatek/sepolicy_vndr).
 genfscon sysfs /devices/virtual/timed_output/vibrator u:object_r:sysfs_vibrator:s0
 
 # Charging Control
