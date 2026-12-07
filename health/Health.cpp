@@ -44,6 +44,7 @@ constexpr std::string_view kChargerArg{"--charger"};
 constexpr const char* kAdapterCapacityPath = "/sys/devices/platform/charger/adapter_capacity";
 constexpr const char* kChargingModePath = "/sys/devices/platform/charger/Charging_mode";
 constexpr const char* kAdcChargerVoltagePath = "/sys/devices/platform/charger/ADC_Charger_Voltage";
+constexpr const char* kTranBatteryCyclePath = "/sys/devices/platform/charger/tran_battery_cycle";
 
 constexpr const char* kPrimaryDvchgPresentPath = "/sys/class/power_supply/primary_dvchg/present";
 constexpr const char* kPrimaryDvchgVoltagePath = "/sys/class/power_supply/primary_dvchg/voltage_now";
@@ -102,6 +103,19 @@ class Kj7Health final : public Health {
     void UpdateHealthInfo(HealthInfo* health_info) override {
         if (is_charger_mode_ || health_info == nullptr) {
             return;
+        }
+
+        // mt6358_battery.ko scales CHARGE_FULL_DESIGN as (q_max / 10) * 1000 (500000 uAh).
+        if (health_info->batteryFullChargeDesignCapacityUah > 0 &&
+            health_info->batteryFullChargeDesignCapacityUah < 1000000 &&
+            health_info->batteryFullChargeUah >= 1000000) {
+            health_info->batteryFullChargeDesignCapacityUah *= 10;
+        }
+
+        int32_t tran_cycle = 0;
+        if (ReadSysfsInt(kTranBatteryCyclePath, &tran_cycle) &&
+            tran_cycle > health_info->batteryCycleCount) {
+            health_info->batteryCycleCount = tran_cycle;
         }
 
         int32_t chg_online = 0;
