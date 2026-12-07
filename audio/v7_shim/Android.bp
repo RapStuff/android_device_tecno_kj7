@@ -12,6 +12,9 @@ cc_library_shared {
         "-Wextra",
         "-Werror",
     ],
+    ldflags: [
+        "-Wl,-z,global",
+    ],
 }
 
 cc_binary {
