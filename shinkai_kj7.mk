@@ -5,11 +5,8 @@ $(call inherit-product, device/tecno/kj7/device.mk)
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
 # Private Keys (Release Signing)
-# Included after common_full_phone.mk so keys.mk overrides recovery keys cleanly
-# when vendor/lineage-priv/keys is not present.
-ifeq ($(wildcard vendor/lineage-priv/keys/keys.mk),)
+# Included after common_full_phone.mk so keys.mk overrides recovery keys cleanly.
 -include vendor/private/keys/keys.mk
-endif
 
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 SHINKAI_MAINTAINER := ErOneSoul
