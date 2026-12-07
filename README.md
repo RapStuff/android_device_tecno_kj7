@@ -21,19 +21,6 @@ Battery | Non-removable Li-Po 5000 mAh
 Display | 1080 x 2436 pixels, 6.78 inches (~393 ppi density), 120Hz AMOLED
 Camera  | 108 MP wide camera, 2 MP macro camera, auxiliary lens, Quad-LED flash / 32 MP front camera
 
-## Kernel prebuilts
-
-Check out the matching prebuilt branch at `device/tecno/kj7-kernel`:
-
-```bash
-git clone --branch lineage-24.0 https://github.com/RapStuff/android_device_tecno_kj7-kernel.git device/tecno/kj7-kernel
-```
-
-`BoardConfig.mk` selects the kernel, headers, DTB directory and build DTBO
-from that checkout. Its `modules.mk` supplies the vendor ramdisk and
-vendor DLKM module lists. The original OEM DTBO is archived under `stock/`
-in the prebuilt repo; the Android build uses the root `dtbo.img`.
-
 ## Device picture
 
 ![TECNO Spark 20 Pro+](https://fdn2.gsmarena.com/vv/pics/tecno/tecno-spark-20-pro-plus-1.jpg)
