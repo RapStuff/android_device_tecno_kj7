@@ -8,10 +8,6 @@ genfscon sysfs /devices/virtual/sub_torch/sub_torch/sub_torch_level u:object_r:s
 genfscon sysfs /devices/platform/odm/odm:tran_battery/tran_cam u:object_r:sysfs_tran_cam_file:s0
 genfscon sysfs /devices/virtual/sensordrv/tran_imgsensor/tran_imgsensor_info u:object_r:tran_imgsensor_info_file:s0
 
-# Legacy timed_output vibrator node (soc:regulator_vibrator, regulator_vibrator,
-# and odm:vibrator@0 are already provided by device/mediatek/sepolicy_vndr).
-genfscon sysfs /devices/virtual/timed_output/vibrator u:object_r:sysfs_vibrator:s0
-
 # Charging Control
 genfscon sysfs /devices/platform/charger/bypass_charger u:object_r:sysfs_bypass_charger:s0
 genfscon sysfs /devices/platform/charger/tran_battery_cycle u:object_r:sysfs_bat_cycle:s0
