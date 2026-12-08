@@ -101,6 +101,11 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.3-service
 
 # Health
+SHINKAI_BYPASS_CHARGE_NODE := /sys/devices/platform/charger/bypass_charger
+SHINKAI_BYPASS_CHARGE_ENABLE := 1
+SHINKAI_BYPASS_CHARGE_DISABLE := 0
+$(call inherit-product, packages/apps/GameSpace/config.mk)
+
 PRODUCT_PACKAGES += \
     android.hardware.health-service.kj7 \
     android.hardware.health-service.kj7-recovery \

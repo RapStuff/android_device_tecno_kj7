@@ -1,0 +1,1 @@
+allow system_app sysfs_bypass_charger:file rw_file_perms;
