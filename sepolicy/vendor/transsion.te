@@ -151,7 +151,6 @@ allow pnpmgr cgroup:file r_file_perms;
 allow pnpmgr sysfs_fpsgo:dir search;
 dontaudit pnpmgr sysfs:file write;
 dontaudit pnpmgr property_socket:sock_file write;
-allow smartcharging kmsg_device:chr_file getattr;
 dontaudit stflashtool nfc_prop:file r_file_perms;
 allow stflashtool sysfs_soc:dir search;
 allow stflashtool sysfs_soc:file r_file_perms;

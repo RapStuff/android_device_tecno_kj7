@@ -113,7 +113,6 @@ vendor/bin/paytrigger_test
 vendor/bin/pnpmgr
 vendor/bin/rcs_volte_stack
 vendor/bin/rt5512_calibration
-vendor/bin/smartcharging
 vendor/bin/smartpa_nvtest
 vendor/bin/st_factorytests-vendor
 vendor/bin/starter
@@ -960,7 +959,6 @@ vendor/etc/init/muxreport.rc
 vendor/etc/init/netdagent.rc
 vendor/etc/init/networksetting.rc
 vendor/etc/init/nvram_daemon.rc
-vendor/etc/init/smartcharging_init.rc
 vendor/etc/init/tee.rc
 vendor/etc/init/tetheroffloadservice.rc
 vendor/etc/init/tran_tinymix.rc
@@ -2613,7 +2611,6 @@ vendor/lib64/libsimaka.so
 vendor/lib64/libsimlock.so
 vendor/lib64/libsimmelock.so
 vendor/lib64/libsl_fp_impl.so
-vendor/lib64/libsmartcharging.so
 vendor/lib64/libspeech_enh_lib.so
 vendor/lib64/libspeechparser_vendor.so
 vendor/lib64/libssl-md.so
