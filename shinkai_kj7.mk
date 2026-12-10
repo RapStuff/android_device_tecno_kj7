@@ -4,6 +4,11 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, device/tecno/kj7/device.mk)
 $(call inherit-product, vendor/custom/config/common_full_phone.mk)
 
+SHINKAI_BYPASS_CHARGE_NODE := /sys/devices/platform/charger/bypass_charger
+SHINKAI_BYPASS_CHARGE_ENABLE := 1
+SHINKAI_BYPASS_CHARGE_DISABLE := 0
+$(call inherit-product, packages/apps/GameSpace/config.mk)
+
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 SHINKAI_MAINTAINER := ErOneSoul
 
