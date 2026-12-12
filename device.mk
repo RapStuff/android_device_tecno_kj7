@@ -299,7 +299,6 @@ PRODUCT_PACKAGES += \
     WifiOverlayKJ7 \
     android.hardware.wifi-service \
     hostapd \
-    libwifi-hal-wrapper \
     wlan_assistant \
     wpa_supplicant \
     wpa_supplicant.conf
