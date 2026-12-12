@@ -310,10 +310,11 @@ PRODUCT_COPY_FILES += \
 $(call inherit-product, vendor/tecno/kj7/kj7-vendor.mk)
 $(call inherit-product-if-exists, vendor/tecno/leicacamera/leicacamera.mk)
 
-# Recovery / fastbootd / OTA sideload (recovery lives in vendor_boot)
+# Recovery / fastbootd / OTA (recovery lives in vendor_boot)
 PRODUCT_PACKAGES += \
     create_pl_dev.recovery \
     fastbootd \
     android.hardware.fastboot@1.1-impl-mock \
+    update_engine \
     update_engine_sideload \
     update_verifier
