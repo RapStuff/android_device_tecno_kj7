@@ -6,4 +6,7 @@
 <resources>
     <!-- Disable Wi-Fi suspend optimizations that trigger ISupplicantStaIface.setSuspendModeEnabled on unsupported MTK driver -->
     <bool translatable="false" name="config_wifiSuspendOptimizationsEnabled">false</bool>
+
+    <!-- Default Mobile Hotspot SSID matching PRODUCT_MODEL -->
+    <string name="wifi_tether_configure_ssid_default" translatable="false">Tecno Spark 20 Pro+</string>
 </resources>

@@ -9,4 +9,7 @@
     <dimen name="rounded_corner_radius_top">28dp</dimen>
     <dimen name="rounded_corner_radius_bottom">28dp</dimen>
     <dimen name="rounded_corner_content_padding">22dp</dimen>
+
+    <!-- Lighter default window background blur radius for MT6789 GPU (AOSP default: 100dp) -->
+    <dimen name="default_background_blur_radius">48dp</dimen>
 </resources>
