@@ -8,6 +8,7 @@ SHINKAI_BYPASS_CHARGE_NODE := /sys/devices/platform/charger/bypass_charger
 SHINKAI_BYPASS_CHARGE_ENABLE := 1
 SHINKAI_BYPASS_CHARGE_DISABLE := 0
 $(call inherit-product, packages/apps/GameSpace/config.mk)
+$(call inherit-product, packages/apps/DtsSound/config.mk)
 
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 SHINKAI_MAINTAINER := ErOneSoul
@@ -15,7 +16,8 @@ SHINKAI_MAINTAINER := ErOneSoul
 PRODUCT_DEVICE := kj7
 PRODUCT_NAME := shinkai_kj7
 PRODUCT_BRAND := TECNO
-PRODUCT_MODEL := Tecno Spark 20 Pro+
+PRODUCT_MODEL := TECNO KJ7
+PRODUCT_PRODUCT_PROPERTIES += ro.product.marketname=Tecno Spark 20 Pro+
 PRODUCT_MANUFACTURER := TECNO
 
 PRODUCT_BRAND_FOR_ATTESTATION := TECNO
