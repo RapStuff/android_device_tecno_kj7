@@ -2,7 +2,7 @@
 
 use std::ffi::{c_char, c_int, c_uint, c_void};
 
-pub const EFFECT_LIBRARY_TAG: u32 = 0x544c_4541; // "AELT"
+pub const EFFECT_LIBRARY_TAG: u32 = 0x4145_4c54; // 'A','E','L','T' -> 54 4c 45 41 in LE memory
 pub const EFFECT_LIBRARY_API_VERSION: u32 = 0x0003_0000;
 pub const EFFECT_CONTROL_API_VERSION: u32 = 0x0002_0000;
 pub const EFFECT_DESCRIPTOR_FLAGS: u32 = 0x0004_0001;
@@ -73,15 +73,26 @@ pub struct EffectDescriptor {
 
 #[repr(C)]
 #[derive(Copy, Clone)]
+pub struct BufferProvider {
+    pub get_buffer: *mut c_void,
+    pub release_buffer: *mut c_void,
+    pub cookie: *mut c_void,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone)]
 pub struct BufferConfig {
     pub buffer: AudioBuffer,
     pub sampling_rate: u32,
     pub channels: u32,
-    pub reserved: *mut c_void,
+    pub buffer_provider: BufferProvider,
     pub format: u8,
     pub access_mode: u8,
     pub mask: u16,
 }
+
+const _: () = assert!(std::mem::size_of::<BufferConfig>() == 0x38);
+const _: () = assert!(std::mem::size_of::<EffectConfig>() == 0x70);
 
 #[repr(C)]
 #[derive(Copy, Clone)]
