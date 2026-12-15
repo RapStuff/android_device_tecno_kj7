@@ -189,9 +189,16 @@ lib_fixups: lib_fixups_user_type = {
 blob_fixups: blob_fixups_user_type = {
     (
         'vendor/lib/libdts-eagle-shared.so',
-        'vendor/lib64/libdts-eagle-shared.so',
     ): blob_fixup()
         .binary_regex_replace(b'ro\\.product\\.model\\x00', b'ro.dts.model\\x00\\x00\\x00\\x00\\x00'),
+    (
+        'vendor/lib64/libdts-eagle-shared.so',
+    ): blob_fixup()
+        .binary_regex_replace(b'ro\\.product\\.model\\x00', b'ro.dts.model\\x00\\x00\\x00\\x00\\x00')
+        .binary_regex_replace(
+            b'\x88\x07\x00\xd0\x09\xa3\x01\x91\x08\xf9\x0f\x91\xc0\x02\x80\x52',
+            b'\x80\x07\x00\xd0\x00\x48\x11\x91\x13\x00\x00\x14\xc0\x02\x80\x52',
+        ),
     (
         'vendor/bin/hw/android.hardware.gnss-service.mediatek',
         'vendor/lib64/hw/android.hardware.gnss-impl-mediatek.so',
