@@ -2026,7 +2026,6 @@ vendor/lib/mt6789/s5khm6sx_mipi_raw_IdxMgr.so;SYMLINK=vendor/lib/s5khm6sx_mipi_r
 vendor/lib/mt6789/s5khm6sx_mipi_raw_tuning.so;SYMLINK=vendor/lib/s5khm6sx_mipi_raw_tuning.so
 vendor/lib/nfc_nci.st21nfc.st.so
 vendor/lib/soundfx/libaudiopreprocessing_mtk.so
-vendor/lib/soundfx/libdtsaudio.so
 vendor/lib/vendor.mediatek.hardware.apmonitor@2.0.so
 vendor/lib/vendor.mediatek.hardware.apuware.utils@2.0.so
 vendor/lib/vendor.mediatek.hardware.audio@6.1.so
@@ -3047,7 +3046,6 @@ vendor/lib64/mtkcam/mt6789/libmtkcam_streaminfo_plugin-p1stt.so;SYMLINK=vendor/l
 vendor/lib64/nfc_nci.st21nfc.st.so
 vendor/lib64/nwk_opt_imp.so
 vendor/lib64/soundfx/libaudiopreprocessing_mtk.so
-vendor/lib64/soundfx/libdtsaudio.so
 vendor/lib64/vendor.aac.hardware.richtap.vibrator-V1-ndk_platform.so
 vendor/lib64/vendor.mediatek.hardware.apmonitor@2.0.so
 vendor/lib64/vendor.mediatek.hardware.apuware.apusys@2.0.so

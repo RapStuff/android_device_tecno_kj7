@@ -282,3 +282,6 @@ ro.vendor.transched.support=1
 
 # USB
 vendor.usb.controller=musb-hdrc
+
+# DTS Eagle
+ro.dts.model=TECNO KJ7
