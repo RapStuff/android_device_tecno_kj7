@@ -65,3 +65,6 @@
 /(vendor|system/vendor)/lib(64)?/libutils-v32\.so                                                 u:object_r:same_process_hal_file:s0
 /(vendor|system/vendor)/lib(64)?/libprocessgroup_shim\.so                                         u:object_r:same_process_hal_file:s0
 /(vendor|system/vendor)/lib(64)?/hw/(mt[0-9]+[a-z]*/)?gralloc\.common\.so                         u:object_r:same_process_hal_file:s0
+
+# DTS Audio
+/data/vendor/audio/dts(/.*)?                                                                  u:object_r:vendor_dts_data_file:s0

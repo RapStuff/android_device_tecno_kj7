@@ -172,3 +172,11 @@ dontaudit vendor_init device:file create;
 dontaudit vendor_init system_data_file:dir create;
 dontaudit vendor_init default_prop:property_service set;
 dontaudit vendor_init wifi_prop:property_service set;
+
+# DTS Audio
+set_prop(vendor_init, vendor_dts_prop)
+get_prop(hal_audio_default, vendor_dts_prop)
+allow hal_audio_default vendor_dts_data_file:dir create_dir_perms;
+allow hal_audio_default vendor_dts_data_file:file create_file_perms;
+allow vendor_init vendor_dts_data_file:dir create_dir_perms;
+allow vendor_init vendor_dts_data_file:file create_file_perms;

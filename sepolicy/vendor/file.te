@@ -28,3 +28,6 @@ type vendor_gf_data_file, file_type, data_file_type;
 # Charging Control
 type sysfs_bypass_charger, fs_type, sysfs_type;
 type sysfs_bat_cycle, fs_type, sysfs_type;
+
+# DTS Audio
+type vendor_dts_data_file, file_type, data_file_type;
