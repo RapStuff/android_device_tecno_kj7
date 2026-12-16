@@ -100,7 +100,9 @@ BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/recovery.fstab
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 
-# Local bringup key. Release signing overrides the key before generating OTA.
+# prebuilt-images/lk.img carries Fenrir (Verified Boot green/locked state while
+# keeping physical seccfg unlocked) + Tachikoma, paired with vbmeta --flags 3
+# so custom/release builds pass without enforcing AVB dm-verity.
 KJ7_AVB_KEY ?= external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_ENABLE := true
 BOARD_AVB_ALGORITHM := SHA256_RSA2048
