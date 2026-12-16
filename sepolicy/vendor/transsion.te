@@ -91,6 +91,7 @@ allow mtk_hal_camera transsion_camera_meghdr_file:file create_file_perms;
 allow mtk_hal_camera vendor_megvii_data_file:dir rw_dir_perms;
 allow mtk_hal_camera vendor_megvii_data_file:file create_file_perms;
 get_prop(mtk_hal_camera, vendor_transsion_camera_watermark_support_prop)
+get_prop(mtk_hal_camera, vendor_tran_camera_prop)
 
 # Camera Torch sysfs (prevents FORTIFY: fscanf: null FILE* crash in Hal3ARawImp::uninit)
 allow { cameraserver mtk_hal_camera platform_app system_app system_server } sysfs_torch_file:file rw_file_perms;

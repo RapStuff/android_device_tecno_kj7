@@ -154,6 +154,7 @@ ro.vendor.bt.platform=connac1x
 ro.vendor.connsys.dedicated.log=1
 ro.vendor.connsys.dedicated.log.port=bt,wifi,gps,mcu
 ro.vendor.fm.platform=mt6631_6635
+ro.vendor.gps.chrdev=gps_drv_stp
 ro.vendor.mtk.bt_sap_enable=true
 ro.vendor.mtk_agps_app=1
 ro.vendor.mtk_gps_support=1
@@ -174,6 +175,7 @@ wifi.tethering.interface=ap0
 # Media / NeuralNetworks
 debug.mtk_tflite.target_nnapi=29
 ro.vendor.mtk_nn.option=A,B,C,D,E,F,G,Z
+ro.vendor.mtk_nn_baseline_support=1
 ro.vendor.mtk_nn_quant_preferred=1
 vendor.mtk.vdec.waitkeyframeforplay=15
 
