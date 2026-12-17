@@ -1701,8 +1701,6 @@ vendor/lib/libcustom_nvram.so
 vendor/lib/libcvsd_mtk.so
 vendor/lib/libdecrypt.so
 vendor/lib/libdre.so
-vendor/lib/libdts-eagle-shared.so
-vendor/lib/libdtsdsec.so
 vendor/lib/libdynamiclog.so
 vendor/lib/libfgauge_gm30.so
 vendor/lib/libfile_op.so
@@ -2491,8 +2489,6 @@ vendor/lib64/libcustom_nvram.so
 vendor/lib64/libcvsd_mtk.so
 vendor/lib64/libdecrypt.so
 vendor/lib64/libdre.so
-vendor/lib64/libdts-eagle-shared.so
-vendor/lib64/libdtsdsec.so
 vendor/lib64/libdynamiclog.so
 vendor/lib64/libfft_vendor.so
 vendor/lib64/libfgauge_gm30.so
