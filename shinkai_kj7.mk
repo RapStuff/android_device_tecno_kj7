@@ -8,6 +8,7 @@ SHINKAI_BYPASS_CHARGE_NODE := /sys/devices/platform/charger/bypass_charger
 SHINKAI_BYPASS_CHARGE_ENABLE := 1
 SHINKAI_BYPASS_CHARGE_DISABLE := 0
 $(call inherit-product, packages/apps/GameSpace/config.mk)
+DTS_MODEL := TECNO KJ7
 $(call inherit-product, packages/apps/DtsSound/config.mk)
 
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
