@@ -188,6 +188,16 @@ lib_fixups: lib_fixups_user_type = {
 
 blob_fixups: blob_fixups_user_type = {
     (
+        'vendor/lib/egl/mt6789/libGLES_mali.so',
+        'vendor/lib64/egl/mt6789/libGLES_mali.so',
+    ): blob_fixup()
+        .add_needed('libr54shim.so'),
+    (
+        'vendor/lib/libgpud.so',
+        'vendor/lib64/libgpud.so',
+    ): blob_fixup()
+        .remove_needed('android.hardware.graphics.common-V6-ndk.so'),
+    (
         'vendor/bin/hw/android.hardware.gnss-service.mediatek',
         'vendor/lib64/hw/android.hardware.gnss-impl-mediatek.so',
     ): blob_fixup()
