@@ -1338,7 +1338,7 @@ vendor/lib/egl/libMEOW_data.so
 vendor/lib/egl/libMEOW_gift.so
 vendor/lib/egl/libMEOW_qt.so
 vendor/lib/egl/libMEOW_trace.so
-vendor/lib/egl/mt6789/libGLES_mali.so;SYMLINK=vendor/lib/egl/libGLES_mali.so
+vendor/lib/egl/mt6789/libGLES_mali.so;SYMLINK=vendor/lib/egl/libGLES_mali.so|63141d7a04a88b254f350736cbb3e08056a65d81|2249830f879ffd1f9eb1444e81693d8fda1cdda3
 vendor/lib/hw/android.hardware.audio@6.0-impl-mediatek.so
 vendor/lib/hw/android.hardware.audio@7.0-impl-mediatek.so
 vendor/lib/hw/android.hardware.thermal@2.0-impl.so
@@ -1708,7 +1708,7 @@ vendor/lib/libformatter.so:vendor/lib/libformatter_mtk.so
 vendor/lib/libfsmaudio.so
 vendor/lib/libged.so
 vendor/lib/libgpu_aux.so
-vendor/lib/libgpud.so
+vendor/lib/libgpud.so|72012a89d04f1c99b5e6770399c3f0cfda7381e2|a465748e07deaf67ac167272cb3d00f1423e22bc
 vendor/lib/libgralloc_extra.so
 vendor/lib/libgralloc_metadata.so
 vendor/lib/libgralloctypes_mtk.so
@@ -1981,6 +1981,8 @@ vendor/lib/mt6789/libcameracustom.lens.so;SYMLINK=vendor/lib/libcameracustom.len
 vendor/lib/mt6789/libcameracustom.so;SYMLINK=vendor/lib/libcameracustom.so
 vendor/lib/mt6789/libdpframework.so;SYMLINK=vendor/lib/libdpframework.so
 vendor/lib/mt6789/libgpudataproducer.so;SYMLINK=vendor/lib/libgpudataproducer.so
+vendor/lib/libmtk_mali_user.so|6847fb43d5dd96258305db2ed919705462b39011
+vendor/lib/vendor.mediatek.hardware.graphics-V1-ndk.so|852df5f8304ac8b4d85ee8d4aefa0f1c2a1b02d7
 vendor/lib/mt6789/libmtk_drvb.so;SYMLINK=vendor/lib/libmtk_drvb.so
 vendor/lib/mt6789/libmtkcam.atmseventmgr.so;SYMLINK=vendor/lib/libmtkcam.atmseventmgr.so
 vendor/lib/mt6789/libmtkcam.eventcallback.so;SYMLINK=vendor/lib/libmtkcam.eventcallback.so
@@ -2081,7 +2083,7 @@ vendor/lib64/egl/libMEOW_data.so
 vendor/lib64/egl/libMEOW_gift.so
 vendor/lib64/egl/libMEOW_qt.so
 vendor/lib64/egl/libMEOW_trace.so
-vendor/lib64/egl/mt6789/libGLES_mali.so;SYMLINK=vendor/lib64/egl/libGLES_mali.so
+vendor/lib64/egl/mt6789/libGLES_mali.so;SYMLINK=vendor/lib64/egl/libGLES_mali.so|5231d2229a068c283c435376e6ec3ac656f05fdd|cf4ac7597bcc9e34d528fc2931a5277ed95bb3bf
 vendor/lib64/hw/android.hardware.audio@6.0-impl-mediatek.so
 vendor/lib64/hw/android.hardware.audio@7.0-impl-mediatek.so
 vendor/lib64/hw/android.hardware.gnss-impl-mediatek.so
@@ -2499,7 +2501,7 @@ vendor/lib64/libfsmaudio.so
 vendor/lib64/libged.so
 vendor/lib64/libgf_hal.so
 vendor/lib64/libgpu_aux.so
-vendor/lib64/libgpud.so
+vendor/lib64/libgpud.so|dd091d2e443ca2213e48b86e1b170e9459a0f57d|7308f0076a336b6bf29a8e0c2c1f8d9120d9ef98
 vendor/lib64/libgralloc_extra.so
 vendor/lib64/libgralloc_metadata.so
 vendor/lib64/libgralloctypes_mtk.so
@@ -2917,6 +2919,8 @@ vendor/lib64/mt6789/libfeature_lmv.so;SYMLINK=vendor/lib64/libfeature_lmv.so
 vendor/lib64/mt6789/libfeature_rss.so;SYMLINK=vendor/lib64/libfeature_rss.so
 vendor/lib64/mt6789/libfeatureiodrv_mem.so;SYMLINK=vendor/lib64/libfeatureiodrv_mem.so
 vendor/lib64/mt6789/libgpudataproducer.so;SYMLINK=vendor/lib64/libgpudataproducer.so
+vendor/lib64/libmtk_mali_user.so|c1d70c49b1064d4d947602e18f39699ba1a1ae8a
+vendor/lib64/vendor.mediatek.hardware.graphics-V1-ndk.so|7dc324a0b09de8f535832ffa14842f77264529b8
 vendor/lib64/mt6789/libimageio.so;SYMLINK=vendor/lib64/libimageio.so
 vendor/lib64/mt6789/libimageio_plat_drv.so;SYMLINK=vendor/lib64/libimageio_plat_drv.so
 vendor/lib64/mt6789/libimageio_plat_pipe.so;SYMLINK=vendor/lib64/libimageio_plat_pipe.so
