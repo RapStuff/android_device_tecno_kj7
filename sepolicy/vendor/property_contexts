@@ -30,6 +30,5 @@ persist.vendor.mediatek.fast_charging.support u:object_r:vendor_mtk_fast_chargin
 ro.vendor.tran.midtest.rfc_charge_support     u:object_r:vendor_tran_midtest_prop:s0
 
 # DTS Audio
-ro.dts.model                                  u:object_r:vendor_dts_prop:s0
 ro.vendor.dts.                                u:object_r:vendor_dts_prop:s0
 vendor.dts.audio.                             u:object_r:vendor_dts_prop:s0
