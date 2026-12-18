@@ -8,8 +8,8 @@
     <dimen name="rounded_corner_radius">28dp</dimen>
     <dimen name="rounded_corner_radius_top">28dp</dimen>
     <dimen name="rounded_corner_radius_bottom">28dp</dimen>
-    <dimen name="rounded_corner_content_padding">22dp</dimen>
+    <dimen name="rounded_corner_content_padding">16dp</dimen>
 
-    <!-- Lighter default window background blur radius for MT6789 GPU (AOSP default: 100dp) -->
-    <dimen name="default_background_blur_radius">48dp</dimen>
+    <!-- Balanced window background blur radius for MT6789 Mali-G57 MC2 (AOSP default: 100dp; 28dp = 84px keeps smooth 3-pass KawaseDualFilterV2 frost with much smaller FBO expansion) -->
+    <dimen name="default_background_blur_radius">28dp</dimen>
 </resources>
