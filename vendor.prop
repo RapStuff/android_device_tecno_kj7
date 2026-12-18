@@ -3,6 +3,7 @@ aaudio.mmap_exclusive_policy=2
 aaudio.mmap_policy=2
 ro.audio.monitorRotation=1
 ro.vendor.audio.us.proximity=true
+ro.vendor.dts.model=TECNO KJ7
 ro.vendor.mtk_audio_alac_support=1
 ro.vendor.mtk_audio_ape_support=1
 ro.vendor.mtk_audio_tuning_tool_ver=V1
