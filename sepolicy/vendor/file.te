@@ -31,3 +31,6 @@ type sysfs_bat_cycle, fs_type, sysfs_type;
 
 # DTS Audio
 type vendor_dts_data_file, file_type, data_file_type;
+
+# PQ AIDL data store
+type mtk_disp_pq_data_file, file_type, data_file_type;

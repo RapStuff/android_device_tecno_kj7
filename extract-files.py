@@ -709,6 +709,8 @@ def repoint_renamed(ctx, file, file_path: str, *args, **kwargs):
             todo.append(('libaiselector.so', 'libaisel_kj7c.so'))
     for old_lib, new_lib in todo:
         os.system(f"{patchelf_version_path_map['0_17_2']} --replace-needed {old_lib} {new_lib} {file_path}")
+    if file.dst == 'vendor/lib64/egl/mt6789/libGLES_mali.so' and 'libr54shim.so' not in libs:
+        os.system(f"{patchelf_version_path_map['0_17_2']} --add-needed libr54shim.so {file_path}")
 
 def android_tables_follow_sections(ctx, file, file_path: str, *args, **kwargs):
     with open(file_path, 'rb') as f:

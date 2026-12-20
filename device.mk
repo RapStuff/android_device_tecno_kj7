@@ -330,3 +330,9 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/gralloc/dpu_aeu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/dpu_aeu.xml \
     $(LOCAL_PATH)/configs/gralloc/gpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/gpu.xml \
     $(LOCAL_PATH)/configs/gralloc/vpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/vpu.xml
+
+# 6.12 Graphics & AIDL Codec2 system properties
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.lib_gui.frame_event_history_size=16 \
+    media.c2.hal.selection=aidl \
+    debug.stagefright.c2inputsurface=-1

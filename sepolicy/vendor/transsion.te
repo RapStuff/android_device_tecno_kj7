@@ -119,6 +119,8 @@ dontaudit mtk_hal_camera default_prop:file read;
 allow mtk_hal_pq mnt_vendor_file:dir search;
 allow mtk_hal_pq persist_data_file:dir search;
 allow mtk_hal_pq sysfs:file r_file_perms;
+allow mtk_hal_pq mtk_disp_pq_data_file:dir create_dir_perms;
+allow mtk_hal_pq mtk_disp_pq_data_file:file create_file_perms;
 
 # Health HAL
 allow hal_health_default sysfs:file r_file_perms;

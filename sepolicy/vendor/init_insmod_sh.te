@@ -1,0 +1,2 @@
+allow init_insmod_sh kmsg_debug_device:chr_file { write ioctl getattr };
+allow init_insmod_sh mtk_mdp_device:chr_file getattr;
