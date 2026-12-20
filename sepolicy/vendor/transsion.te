@@ -115,6 +115,7 @@ allow mtk_hal_camera sysfs:file r_file_perms;
 allow mtk_hal_camera sysfs_tran_cam_file:file rw_file_perms;
 allow mtk_hal_camera tran_imgsensor_info_file:file rw_file_perms;
 dontaudit mtk_hal_camera shell_data_file:dir search;
+dontaudit mtk_hal_camera system_data_file:dir search;
 dontaudit mtk_hal_camera default_prop:file read;
 allow mtk_hal_pq mnt_vendor_file:dir search;
 allow mtk_hal_pq persist_data_file:dir search;
@@ -169,6 +170,7 @@ dontaudit netutils_wrapper tranradionet:fd use;
 
 # vendor_init permissions & expected denials
 allow vendor_init proc_fingerprint_status:file w_file_perms;
+allow vendor_init proc_gesture_function:dir search;
 allow vendor_init proc_gesture_function:file w_file_perms;
 allow vendor_init conn_dbg_dev_device:file create_file_perms;
 dontaudit vendor_init cache_file:dir { getattr search setattr };

@@ -31,6 +31,7 @@ namespace {
 constexpr const char* kLcmHbmPath = "/sys/devices/platform/soc/14013000.dsi/lcm_hbm_state";
 constexpr const char* kProcFpStatusPath = "/proc/fingerprint_status";
 constexpr const char* kProcGestureFuncPath = "/proc/gesture_function";
+constexpr const char* kProcTouchpanelFodPath = "/proc/touchpanel/fod_mode";
 constexpr const char* kFtsGestureBufPath = "/sys/class/input/event4/device/device/fts_gesture_buf";
 
 constexpr uint32_t kCmdSileadUiReady = 10;
@@ -286,8 +287,12 @@ void Session::syncFingerUp() {
 }
 
 void Session::armFodGesture(bool enable) {
-    ::android::base::WriteStringToFile(enable ? "1" : "0", kProcFpStatusPath);
-    if (enable) {
+    if (access(kProcFpStatusPath, F_OK) == 0) {
+        ::android::base::WriteStringToFile(enable ? "1" : "0", kProcFpStatusPath);
+    }
+    if (access(kProcTouchpanelFodPath, F_OK) == 0) {
+        ::android::base::WriteStringToFile(enable ? "1" : "0", kProcTouchpanelFodPath);
+    } else if (enable && access(kProcGestureFuncPath, F_OK) == 0) {
         ::android::base::WriteStringToFile("fp1", kProcGestureFuncPath);
     }
 }

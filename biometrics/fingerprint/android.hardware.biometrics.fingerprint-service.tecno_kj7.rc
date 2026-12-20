@@ -10,5 +10,6 @@ on post-fs-data
     mkdir /data/vendor_de/0/fpdata 0700 system system
     chmod 0666 /sys/class/input/event4/device/device/fts_gesture_mode
     chmod 0666 /sys/class/input/event3/device/device/fts_gesture_mode
+    write /proc/touchpanel/fod_mode 1
     write /proc/fingerprint_status 1
     write /proc/gesture_function fp1

@@ -15,3 +15,14 @@ on boot
     chmod 0444 /sys/kernel/gpu/gpu_tmu
     chmod 0644 /sys/kernel/gpu/gpu_max_clock
     chmod 0644 /sys/kernel/gpu/gpu_min_clock
+    chown system system /proc/gpufreqv2/fix_target_opp_index
+    chmod 0664 /proc/gpufreqv2/fix_target_opp_index
+    chown system system /sys/devices/platform/soc/10012000.dvfsrc/mtk-dvfsrc-devfreq/devfreq/mtk-dvfsrc-devfreq/userspace/set_freq
+    chmod 0664 /sys/devices/platform/soc/10012000.dvfsrc/mtk-dvfsrc-devfreq/devfreq/mtk-dvfsrc-devfreq/userspace/set_freq
+    chown system system /proc/touchpanel/gesture_mode
+    chmod 0664 /proc/touchpanel/gesture_mode
+    chown system system /proc/touchpanel/fod_mode
+    chmod 0664 /proc/touchpanel/fod_mode
+
+on property:sys.boot_completed=1
+    setprop vendor.powerhal.init 1

@@ -7,10 +7,15 @@
 #include <aidl/android/hardware/power/BnPower.h>
 #include <android-base/file.h>
 #include <android-base/logging.h>
+#include <unistd.h>
 
 namespace aidl::google::hardware::power::impl::pixel {
 
 using ::aidl::android::hardware::power::Mode;
+
+namespace {
+constexpr const char* kProcTouchpanelGestureMode = "/proc/touchpanel/gesture_mode";
+}  // namespace
 
 bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return) {
     switch (type) {
@@ -25,8 +30,14 @@ bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return) {
 bool setDeviceSpecificMode(Mode type, bool enabled) {
     switch (type) {
         case Mode::DOUBLE_TAP_TO_WAKE:
-            if (!::android::base::WriteStringToFile(enabled ? "cc1" : "cc2",
-                                                    TAP_TO_WAKE_NODE, true)) {
+            if (access(kProcTouchpanelGestureMode, F_OK) == 0) {
+                if (!::android::base::WriteStringToFile(enabled ? "1" : "0",
+                                                        kProcTouchpanelGestureMode, true)) {
+                    PLOG(ERROR) << "Failed to write DT2W state (" << (enabled ? "1" : "0")
+                                << ") to " << kProcTouchpanelGestureMode;
+                }
+            } else if (!::android::base::WriteStringToFile(enabled ? "cc1" : "cc2",
+                                                           TAP_TO_WAKE_NODE, true)) {
                 PLOG(ERROR) << "Failed to write DT2W state (" << (enabled ? "cc1" : "cc2")
                             << ") to " << TAP_TO_WAKE_NODE;
             }

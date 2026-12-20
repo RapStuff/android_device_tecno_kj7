@@ -88,8 +88,14 @@ fingerprint_device_t* Fingerprint::openHal() {
     }
 
     if (isSilead) {
-        ::android::base::WriteStringToFile("1", "/proc/fingerprint_status");
-        ::android::base::WriteStringToFile("fp1", "/proc/gesture_function");
+        if (access("/proc/fingerprint_status", F_OK) == 0) {
+            ::android::base::WriteStringToFile("1", "/proc/fingerprint_status");
+        }
+        if (access("/proc/touchpanel/fod_mode", F_OK) == 0) {
+            ::android::base::WriteStringToFile("1", "/proc/touchpanel/fod_mode");
+        } else if (access("/proc/gesture_function", F_OK) == 0) {
+            ::android::base::WriteStringToFile("fp1", "/proc/gesture_function");
+        }
 
         if (auto setLogLevel = resolveSym<void (*)(int32_t)>(implHandle, halHandle, "silfp_log_set_level")) {
             setLogLevel(1);  // Enable Silead DEBUG logs to surface capture/enroll diagnostics

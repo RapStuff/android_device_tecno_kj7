@@ -91,7 +91,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl \
     android.hardware.gatekeeper@1.0-service \
-    conninfra_loader \
     libaedv \
     libion_mtk \
     libladder \
@@ -228,6 +227,7 @@ PRODUCT_SYSTEM_PROPERTIES += \
 
 # Bluetooth Profiles
 PRODUCT_SYSTEM_PROPERTIES += \
+    bluetooth.device.class_of_device=90,2,12 \
     bluetooth.profile.a2dp.source.enabled=true \
     bluetooth.profile.asha.central.enabled=true \
     bluetooth.profile.avrcp.target.enabled=true \
