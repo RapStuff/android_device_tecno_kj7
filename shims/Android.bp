@@ -1,0 +1,16 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libshim_bqhelper",
+    srcs: ["bqhelper.cpp"],
+    shared_libs: [
+        "android.hardware.graphics.bufferqueue@1.0",
+        "libhidlbase",
+        "libstagefright_bufferqueue_helper",
+        "libutils",
+    ],
+    compile_multilib: "64",
+    vendor: true,
+}

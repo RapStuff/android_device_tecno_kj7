@@ -99,8 +99,8 @@ PRODUCT_PACKAGES += \
 
 # Display / Graphics
 PRODUCT_PACKAGES += \
-    android.hardware.graphics.composer@2.3-service \
-    libr54shim
+    libr54shim \
+    libshim_bqhelper
 
 # Health
 PRODUCT_PACKAGES += \
@@ -130,7 +130,6 @@ $(call soong_config_set_bool,lineagelight,snap_rgb_to_pure,true)
 
 # Media
 PRODUCT_PACKAGES += \
-    android.hardware.media.omx@1.0-service \
     mediacodec.policy \
     mediaextractor.policy \
     mediaswcodec.policy
@@ -261,6 +260,9 @@ PRODUCT_PACKAGES += \
     init.mt6789.rc \
     init.mt6789.usb.rc \
     init.mtkgki.rc \
+    init.insmod.sh \
+    init.insmod.mt6789.cfg \
+    init.kj7-612.rc \
     init.project.rc \
     init.sensor_2_0.rc \
     init.stnfc.rc \
@@ -320,3 +322,11 @@ PRODUCT_PACKAGES += \
     update_engine \
     update_engine_sideload \
     update_verifier
+
+# Gralloc capability tables (6.12 AIDL allocator)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/gralloc/cam.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/cam.xml \
+    $(LOCAL_PATH)/configs/gralloc/dpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/dpu.xml \
+    $(LOCAL_PATH)/configs/gralloc/dpu_aeu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/dpu_aeu.xml \
+    $(LOCAL_PATH)/configs/gralloc/gpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/gpu.xml \
+    $(LOCAL_PATH)/configs/gralloc/vpu.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gralloc/vpu.xml

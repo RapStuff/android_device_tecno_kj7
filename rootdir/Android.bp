@@ -105,3 +105,22 @@ prebuilt_etc {
     src: "etc/ueventd.mt6789.rc",
     vendor: true,
 }
+
+sh_binary {
+    name: "init.insmod.sh",
+    src: "bin/init.insmod.sh",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.insmod.mt6789.cfg",
+    src: "etc/init.insmod.mt6789.cfg",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "init.kj7-612.rc",
+    src: "etc/init.kj7-612.rc",
+    sub_dir: "init/hw",
+    vendor: true,
+}

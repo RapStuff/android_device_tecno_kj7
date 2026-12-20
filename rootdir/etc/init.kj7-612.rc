@@ -1,0 +1,17 @@
+on post-fs-data
+    mkdir /data/vendor/disp_pq 0770 system system
+    start v3avpud-64b
+    chmod 0660 /dev/tran_fp
+    chown system system /dev/tran_fp
+
+on boot
+    chmod 0444 /sys/kernel/gpu/gpu_available_governor
+    chmod 0444 /sys/kernel/gpu/gpu_busy
+    chmod 0444 /sys/kernel/gpu/gpu_busy_orig
+    chmod 0444 /sys/kernel/gpu/gpu_clock
+    chmod 0444 /sys/kernel/gpu/gpu_freq_table
+    chmod 0444 /sys/kernel/gpu/gpu_governor
+    chmod 0444 /sys/kernel/gpu/gpu_model
+    chmod 0444 /sys/kernel/gpu/gpu_tmu
+    chmod 0644 /sys/kernel/gpu/gpu_max_clock
+    chmod 0644 /sys/kernel/gpu/gpu_min_clock

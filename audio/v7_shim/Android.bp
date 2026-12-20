@@ -3,7 +3,7 @@
 cc_library_shared {
     name: "libmtkaudio_v7_shim",
     vendor: true,
-    compile_multilib: "both",
+    compile_multilib: "64",
     srcs: ["mtkaudio_v7_shim.cpp"],
     header_libs: ["libaudio_system_headers"],
     shared_libs: ["libdl"],

@@ -7,7 +7,7 @@
 cc_library_shared {
     name: "libr54shim",
     vendor: true,
-    compile_multilib: "both",
+    compile_multilib: "64",
     stl: "none",
     srcs: ["libr54shim.c"],
     shared_libs: ["liblog"],

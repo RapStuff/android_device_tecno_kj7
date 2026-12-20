@@ -6,6 +6,13 @@
 
 import os
 import struct
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
+import dyntables
+
+from extract_utils.elf_parser import ELFFile
+from extract_utils.tools import patchelf_version_path_map
 
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -556,6 +563,209 @@ blob_fixups: blob_fixups_user_type = {
         .binary_regex_replace(b'system/vendor', b'vendor'),
 }  # fmt: skip
 
+# ---- 6.12 / 64-bit-only bridge (HOT 60 Pro+ + KJ7 stock 64-bit fixups) ----
+HOT60_LIST = 'proprietary-files-hot60.txt'
+
+def list_destinations(name: str) -> set:
+    out = set()
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name)) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            spec = line.split('|')[0].lstrip('-').split(';')[0]
+            src, _, dst = spec.partition(':')
+            out.add(dst or src)
+    return out
+
+HOT60_DSTS = list_destinations(HOT60_LIST)
+
+# Remove 32-bit paths, removed 32-bit binaries, and old 5.10 fixups for HOT60_DSTS
+def _keep_key(k: str) -> bool:
+    if k.startswith('vendor/lib/'):
+        return False
+    if k in HOT60_DSTS:
+        return False
+    if k in (
+        'vendor/bin/nfcstackp-vendor',
+        'vendor/etc/init/init.volte_md_status.rc',
+        'vendor/bin/hw/android.hardware.media.c2@1.2-mediatek',
+        'vendor/lib64/hw/hwcomposer.mtk_fold.so',
+        'vendor/lib64/hw/mt6789/vendor.mediatek.hardware.pq@2.15-impl.so',
+        'vendor/lib64/mt6789/libpq_prot.so',
+        'vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service',
+    ):
+        return False
+    return True
+
+cleaned_fixups = {}
+for keys, fx in blob_fixups.items():
+    klist = (keys,) if isinstance(keys, str) else tuple(k for k in keys if _keep_key(k))
+    if isinstance(keys, str) and not _keep_key(keys):
+        continue
+    if klist:
+        cleaned_fixups[klist[0] if len(klist) == 1 else klist] = fx
+blob_fixups = cleaned_fixups
+
+def patch_bytes_idemp(offset: int, old: bytes, new: bytes):
+    assert len(old) == len(new)
+    def fn(ctx, file, file_path: str, *args, **kwargs):
+        with open(file_path, 'r+b') as f:
+            f.seek(offset)
+            cur = f.read(len(old))
+            if cur == new:
+                return
+            if cur != old:
+                raise AssertionError(f'{file.dst} @0x{offset:x}: got {cur.hex()}, expected {old.hex()}')
+            f.seek(offset)
+            f.write(new)
+    return fn
+
+def rename_import_idemp(old: bytes, new: bytes):
+    assert len(old) == len(new)
+    def fn(ctx, file, file_path: str, *args, **kwargs):
+        with open(file_path, 'r+b') as f:
+            data = f.read()
+        if old not in data:
+            return
+        with open(file_path, 'wb') as f:
+            f.write(data.replace(old, new))
+    return fn
+
+def per_file(existing: dict, additions: list) -> dict:
+    out = {}
+    for k, v in existing.items():
+        for item in ((k,) if isinstance(k, str) else k):
+            out[item] = v.copy() if hasattr(v, 'copy') else blob_fixup()
+            if k in out:
+                pass
+    # Flatten cleanly
+    flat = {}
+    for k, v in existing.items():
+        for item in ((k,) if isinstance(k, str) else k):
+            flat[item] = v
+    for keys, fx in additions:
+        for item in ((keys,) if isinstance(keys, str) else keys):
+            if item in flat:
+                merged = blob_fixup()
+                merged.merge(flat[item])
+                merged.merge(fx)
+                flat[item] = merged
+            else:
+                flat[item] = fx
+    return flat
+
+HOT60_RENAMED = (
+    'android.frameworks.sensorservice-V1-ndk',
+    'android.hardware.common-V2-ndk',
+    'android.hardware.common.fmq-V1-ndk',
+    'android.hardware.drm.common-V1-ndk',
+    'android.hardware.graphics.allocator-V2-ndk',
+    'android.hardware.graphics.allocator@2.0',
+    'android.hardware.graphics.allocator@3.0',
+    'android.hardware.graphics.allocator@4.0',
+    'android.hardware.graphics.common-V6-ndk',
+    'android.hardware.graphics.common@1.0',
+    'android.hardware.graphics.common@1.1',
+    'android.hardware.graphics.common@1.2',
+    'android.hardware.graphics.composer3-V4-ndk',
+    'android.hardware.graphics.mapper@2.0',
+    'android.hardware.graphics.mapper@2.1',
+    'android.hardware.graphics.mapper@3.0',
+    'android.hardware.graphics.mapper@4.0',
+    'android.hardware.sensors-V2-ndk',
+    'android.hardware.sensors-V3-ndk',
+    'android.hidl.memory@1.0',
+    'android.hidl.memory.token@1.0',
+    'android.system.suspend-V1-ndk',
+    'libcodec2',
+    'libcodec2_aidl',
+    'libcodec2_hal_common',
+    'libcodec2_hidl@1.0',
+    'libcodec2_hidl@1.1',
+    'libcodec2_hidl@1.2',
+    'libcodec2_hidl_plugin',
+    'libcodec2_soft_common',
+    'libcodec2_vndk',
+    'libformatter',
+    'libgralloctypes',
+    'libgrallocusage',
+    'libtinyxml2',
+)
+RENAMED = {n: n + '-hot60' for n in HOT60_RENAMED}
+
+def repoint_renamed(ctx, file, file_path: str, *args, **kwargs):
+    with open(file_path, 'rb') as f:
+        head = f.read(5)
+        if head[:4] != b'\x7fELF' or head[4] != 2:
+            return
+        f.seek(0)
+        libs = list(ELFFile(f).get_libs())
+    todo = [(l, RENAMED[l[:-3]] + '.so') for l in libs if l.endswith('.so') and l[:-3] in RENAMED]
+    if file.dst not in HOT60_DSTS:
+        if 'libdpframework.so' in libs:
+            todo.append(('libdpframework.so', 'libdpfw_kj7cam.so'))
+        if 'libaiselector.so' in libs:
+            todo.append(('libaiselector.so', 'libaisel_kj7c.so'))
+    for old_lib, new_lib in todo:
+        os.system(f"{patchelf_version_path_map['0_17_2']} --replace-needed {old_lib} {new_lib} {file_path}")
+
+def android_tables_follow_sections(ctx, file, file_path: str, *args, **kwargs):
+    with open(file_path, 'rb') as f:
+        if f.read(4) != b'\x7fELF':
+            return
+    for change in dyntables.repair(file_path):
+        print(f'{file.dst}: {change}')
+
+ALL_ELF_DSTS = sorted(
+    d for n in ('proprietary-files.txt', HOT60_LIST)
+    for d in list_destinations(n)
+    if d.endswith('.so') or '/bin/' in d
+)
+
+KJ7_612_FIXUPS = [
+    ('vendor/lib64/libdpfw_kj7cam.so', blob_fixup().fix_soname()),
+    ('vendor/lib64/libaisel_kj7c.so', blob_fixup().fix_soname()),
+    # HOT60's libmtkcam_grallocutils.so asks for common-V5-ndk; 6.12 vendor carries V6-ndk-hot60
+    ('vendor/lib64/mt6789/libmtkcam_grallocutils.so',
+     blob_fixup().replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V6-ndk.so')),
+    # Patch thermal_core to ignore 5.10 uname check on 6.12
+    ('vendor/bin/thermal_core',
+     blob_fixup().call(patch_bytes_idemp(0x9d48, bytes.fromhex('60020054'), bytes.fromhex('13000014')), need_tmp_dir=False)),
+    # Patch libhfmanager.so 6.12 ioctl sizes (8 / 44 / 68)
+    ('vendor/lib64/libhfmanager.so', blob_fixup()
+     .call(patch_bytes_idemp(0x3178, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x31d8, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x3304, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x3408, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x343c, bytes.fromhex('8108b872'), bytes.fromhex('0101b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x464c, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x465c, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x4670, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x4680, bytes.fromhex('8208a872'), bytes.fromhex('0201a872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x4708, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x473c, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x4a18, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)
+     .call(patch_bytes_idemp(0x4b10, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)),
+    # Strip invalid interface line from pq_aidl-service.rc (declared in VINTF)
+    ('vendor/etc/init/vendor.mediatek.hardware.pq_aidl-service.rc',
+     blob_fixup().regex_replace(r'\n\s*interface aidl vendor\.mediatek\.hardware\.pq_aidl-service', '')),
+    # Fix SONAME on -hot60.so and add libshim_bqhelper.so to libcodec2_hidl@1.*-hot60.so
+    *[(f, blob_fixup().fix_soname()) for f in sorted(d for d in HOT60_DSTS if d.endswith('-hot60.so'))],
+    (tuple(f'vendor/lib64/libcodec2_hidl@1.{v}-hot60.so' for v in range(3)),
+     blob_fixup().add_needed('libshim_bqhelper.so')),
+    ('vendor/lib64/libgpud.so',
+     blob_fixup().remove_needed('android.hardware.graphics.common-V6-ndk.so')),
+]
+
+blob_fixups = per_file(blob_fixups, KJ7_612_FIXUPS)
+blob_fixups = per_file(
+    blob_fixups,
+    [(f, blob_fixup()
+      .call(repoint_renamed, need_tmp_dir=False)
+      .call(android_tables_follow_sections, need_tmp_dir=False)) for f in ALL_ELF_DSTS],
+)
+
 module = ExtractUtilsModule(
     'kj7',
     'tecno',
@@ -564,6 +774,7 @@ module = ExtractUtilsModule(
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
 )
+module.add_proprietary_file(HOT60_LIST)
 
 if __name__ == '__main__':
     utils = ExtractUtils.device(module)
