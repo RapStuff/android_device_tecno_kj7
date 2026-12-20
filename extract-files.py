@@ -751,7 +751,9 @@ KJ7_612_FIXUPS = [
      .call(patch_bytes_idemp(0x4b10, bytes.fromhex('8108b872'), bytes.fromhex('8105b872')), need_tmp_dir=False)),
     # Strip invalid interface line from pq_aidl-service.rc (declared in VINTF)
     ('vendor/etc/init/vendor.mediatek.hardware.pq_aidl-service.rc',
-     blob_fixup().regex_replace(r'\n\s*interface aidl vendor\.mediatek\.hardware\.pq_aidl-service', '')),
+     blob_fixup()
+     .regex_replace(r'\n\s*interface aidl vendor\.mediatek\.hardware\.pq_aidl-service', '')
+     .regex_replace(r'class main', 'class hal')),
     # Fix SONAME on -hot60.so and add libshim_bqhelper.so to libcodec2_hidl@1.*-hot60.so
     *[(f, blob_fixup().fix_soname()) for f in sorted(d for d in HOT60_DSTS if d.endswith('-hot60.so'))],
     (tuple(f'vendor/lib64/libcodec2_hidl@1.{v}-hot60.so' for v in range(3)),
