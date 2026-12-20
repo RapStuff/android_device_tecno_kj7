@@ -241,7 +241,10 @@ PRODUCT_SYSTEM_PROPERTIES += \
     bluetooth.profile.pan.nap.enabled=true \
     bluetooth.profile.pan.panu.enabled=true \
     bluetooth.profile.pbap.server.enabled=true \
-    bluetooth.profile.sap.server.enabled=true
+    bluetooth.profile.sap.server.enabled=true \
+    persist.bluetooth.a2dp_aac.vbr_supported=true \
+    persist.bluetooth.a2dp_ldac.default_quality_mode=HIGH \
+    persist.bluetooth.opus.enabled=true
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/permissions/privapp-permissions-mediatek-ims.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-mediatek-ims.xml

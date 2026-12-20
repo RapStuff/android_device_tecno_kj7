@@ -202,5 +202,7 @@
 #BSP:modify ultrasound support ADYLHBSLA-4 by xinyu.zhao 20220629 end
 # 6.12 KJ7 device nodes
 /dev/tran_fp              0660   system     system
+/dev/silead_fp            0660   system     system
+/dev/fs15xx               0660   audioserver audio
 /dev/kd_camera_hw         0660   system     camera
 /dev/flashlight           0660   system     camera

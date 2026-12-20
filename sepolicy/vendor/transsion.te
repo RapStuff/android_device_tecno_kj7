@@ -164,6 +164,9 @@ allow stflashtool sysfs_soc:dir search;
 allow stflashtool sysfs_soc:file r_file_perms;
 allow tran_tinymix audio_device:dir search;
 allow tran_tinymix audio_device:chr_file rw_file_perms;
+allow hal_audio_default audio_device:chr_file rw_file_perms;
+set_prop(vendor_init, vendor_tran_camera_prop)
+add_service(pnpmgr, pnpmgr_service)
 allow tranradionet devpts:chr_file rw_file_perms;
 binder_use(tranradionet)
 dontaudit netutils_wrapper tranradionet:fd use;
