@@ -52,6 +52,7 @@ vendor/bin/fuelgauged
 vendor/bin/fuelgauged_nvram
 vendor/bin/gbe
 vendor/bin/get_ufs_error
+vendor/bin/gsm0710muxd
 vendor/bin/getgameserver
 vendor/bin/hw/android.hardware.drm@1.4-service.clearkey
 vendor/bin/hw/android.hardware.drm@1.4-service.widevine

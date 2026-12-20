@@ -26,6 +26,3 @@ on boot
 
 on property:sys.boot_completed=1
     setprop vendor.powerhal.init 1
-
-on property:vendor.mtk.md1.status=ready
-    start vendor.ril-daemon-mtk
