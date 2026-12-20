@@ -104,3 +104,4 @@ vendor/lib64/vendor.mediatek.hardware.pq_aidl-V8-ndk.so
 vendor/lib64/vendor.transsion.hardware.aegis-V1-ndk.so
 vendor/lib64/egl/mt6789/libGLES_mali.so;SYMLINK=vendor/lib64/egl/libGLES_mali.so
 vendor/lib64/libmtk_mali_user.so
+vendor/lib64/hw/mt6789/vulkan.mali.so;SYMLINK=vendor/lib64/hw/vulkan.mali.so

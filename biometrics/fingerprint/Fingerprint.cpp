@@ -256,8 +256,10 @@ ndk::ScopedAStatus Fingerprint::createSession(int32_t /*sensorId*/, int32_t user
                                               const std::shared_ptr<ISessionCallback>& cb,
                                               std::shared_ptr<ISession>* out) {
     if (!mDevice) {
-        ALOGE("Fingerprint HAL device is not initialized");
-        return ndk::ScopedAStatus::fromServiceSpecificError(-1);
+        mDevice = openHal();
+    }
+    if (!mDevice) {
+        ALOGW("Fingerprint HAL device is not initialized; creating degraded session");
     }
 
     mSession = ndk::SharedRefBase::make<Session>(mDevice, mSileadOps, userId, cb, mLockoutTracker);

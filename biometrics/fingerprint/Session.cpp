@@ -197,7 +197,9 @@ Session::Session(fingerprint_device_t* device, SileadOps ops, int32_t userId,
         int err = mDevice->set_active_group(mDevice, mUserId, path.c_str());
         ALOGI("set_active_group(user=%d, path=%s) -> %d", mUserId, path.c_str(), err);
     }
-    startScreenOffMonitor();
+    if (mDevice) {
+        startScreenOffMonitor();
+    }
 }
 
 Session::~Session() {
