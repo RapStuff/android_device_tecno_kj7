@@ -32,21 +32,23 @@ constexpr const char* kLcmHbmPath = "/sys/devices/platform/soc/14013000.dsi/lcm_
 constexpr const char* kProcFpStatusPath = "/proc/fingerprint_status";
 constexpr const char* kProcGestureFuncPath = "/proc/gesture_function";
 constexpr const char* kProcTouchpanelFodPath = "/proc/touchpanel/fod_mode";
+constexpr const char* kFtsSysfsGestureBufPath = "/sys/bus/spi/drivers/fts_ts/spi1.0/fts_gesture_buf";
 constexpr const char* kFtsGestureBufPath = "/sys/class/input/event4/device/device/fts_gesture_buf";
 
 constexpr uint32_t kCmdSileadUiReady = 10;
 constexpr uint32_t kCmdSileadFingerDown = 11;
 constexpr uint32_t kCmdGoodixHbm = 0x10001;
 
-// Kernel touch keys emitted by mtk-tpd / FocalTech FT3683G in suspend/AOD mode
+// Kernel touch keys emitted by fts_ts / goodix_ts / mtk-tpd in suspend/AOD mode
 constexpr uint16_t kKeyGesture38 = 38;
 constexpr uint16_t kKeyF20 = 190;
 constexpr uint16_t kFodKeycode = 195;
+constexpr uint16_t kKeyFod249 = 249;
 
 // Calibrated optical sensor area (1080x2436)
 constexpr int32_t kFodCenterX = 540;
 constexpr int32_t kFodCenterY = 2204;
-constexpr int32_t kFodTouchRadiusSq = 150 * 150;
+constexpr int32_t kFodTouchRadiusSq = 120 * 120;
 
 void onClientDeath(void* cookie) {
     auto* session = static_cast<Session*>(cookie);
@@ -67,7 +69,10 @@ std::string ensureFpDataPath(int32_t userId) {
 
 bool readFtsGesturePoint(int32_t* outX, int32_t* outY) {
     std::string content;
-    if (!::android::base::ReadFileToString(kFtsGestureBufPath, &content)) return false;
+    if (!::android::base::ReadFileToString(kFtsSysfsGestureBufPath, &content) &&
+        !::android::base::ReadFileToString(kFtsGestureBufPath, &content)) {
+        return false;
+    }
     auto start = content.find("0(");
     if (start == std::string::npos) return false;
     auto end = content.find(')', start + 2);
@@ -81,7 +86,6 @@ bool readFtsGesturePoint(int32_t* outX, int32_t* outY) {
 }
 
 bool isInsideFodArea(int32_t x, int32_t y) {
-    if (x == 0 && y == 0) return true;
     if (x < 0 || y < 0) return false;
     int64_t dx = x - kFodCenterX;
     int64_t dy = y - kFodCenterY;
@@ -171,11 +175,13 @@ int openFodInputFd() {
         int fd = open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         if (fd < 0) continue;
         char name[128] = {};
-        if (ioctl(fd, EVIOCGNAME(sizeof(name) - 1), name) >= 0 &&
-            std::string(name) == "mtk-tpd") {
-            matchedFd = fd;
-            ALOGI("Opened screen-off FOD touch input: %s (%s)", path.c_str(), name);
-            break;
+        if (ioctl(fd, EVIOCGNAME(sizeof(name) - 1), name) >= 0) {
+            std::string devName(name);
+            if (devName == "fts_ts" || devName == "goodix_ts" || devName == "mtk-tpd") {
+                matchedFd = fd;
+                ALOGI("Opened screen-off FOD touch input: %s (%s)", path.c_str(), name);
+                break;
+            }
         }
         close(fd);
     }
@@ -330,7 +336,8 @@ void Session::startScreenOffMonitor() {
                             acquireFodWakelock(false);
                         }
                     } else if (ev.type == EV_KEY) {
-                        if ((ev.code == kFodKeycode || ev.code == kKeyGesture38 || ev.code == kKeyF20) &&
+                        if ((ev.code == kKeyFod249 || ev.code == kFodKeycode ||
+                             ev.code == kKeyGesture38 || ev.code == kKeyF20) &&
                             ev.value == 1 && mActive.load(std::memory_order_acquire) &&
                             mScreenState.load(std::memory_order_acquire) != 1 && !monitorDown) {
                             int32_t tx = curX;
@@ -354,7 +361,8 @@ void Session::startScreenOffMonitor() {
                                 lastDownTime = std::chrono::steady_clock::now();
                                 onPointerDown(0, tx, ty, 0.0f, 0.0f);
                             }
-                        } else if (ev.code == BTN_TOUCH && ev.value == 0) {
+                        } else if ((ev.code == BTN_TOUCH || ev.code == kKeyFod249) &&
+                                   ev.value == 0) {
                             curX = -1;
                             curY = -1;
                             if (monitorDown) {
@@ -662,6 +670,8 @@ ndk::ScopedAStatus Session::onContextChanged(const common::OperationContext& con
     }
     if (newState != 0) {
         sendVendorCmd(kCmdSileadUiReady, 1);
+    } else if (!mFingerDown.load(std::memory_order_acquire)) {
+        setHbm(false);
     }
     if (isAodOrOff && mActive.load(std::memory_order_acquire)) {
         armFodGesture(true);
