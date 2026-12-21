@@ -339,3 +339,6 @@ PRODUCT_SYSTEM_PROPERTIES += \
     ro.lib_gui.frame_event_history_size=16 \
     media.c2.hal.selection=aidl \
     debug.stagefright.c2inputsurface=-1
+
+# USB Webcam (UVC gadget)
+PRODUCT_PACKAGES +=     DeviceAsWebcam     MssiDeviceAsWebcamOverlay

@@ -436,3 +436,13 @@ on property:sys.usb.config=midi && property:sys.usb.configfs=1
 
 on property:sys.usb.ffs.ready=1 && property:sys.usb.config=adb && property:sys.usb.configfs=1
     write /config/usb_gadget/g1/idProduct ${vendor.usb.pid:-0x201C}
+
+on property:vendor.all.modules.ready=1
+    mkdir /config/usb_gadget/g1/functions/mtk_rndis.gs4
+    write /config/usb_gadget/g1/functions/mtk_rndis.gs4/class e0
+    write /config/usb_gadget/g1/functions/mtk_rndis.gs4/subclass 01
+    write /config/usb_gadget/g1/functions/mtk_rndis.gs4/protocol 03
+    write /config/usb_gadget/g1/functions/mtk_rndis.gs4/os_desc/interface.ncm/compatible_id RNDIS
+    write /config/usb_gadget/g1/functions/mtk_rndis.gs4/ifname rndis%d
+    chown system system /config/usb_gadget/g1/functions/mtk_rndis.gs4
+    setprop vendor.usb.rndis.config mtk_rndis.gs4
