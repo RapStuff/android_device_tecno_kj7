@@ -95,12 +95,36 @@ class Kj7Health final : public Health {
         }
 
         kj7::ChargerReadings readings;
-        ReadSysfsInt(kChargerOnlinePath, &readings.online);
-        ReadSysfsString(kChargerUsbTypePath, &readings.usbType);
-        ReadSysfsString(kTatChgTypePath, &readings.vendorType);
+        if (!ReadSysfsInt(kChargerOnlinePath, &readings.online)) {
+            ReadSysfsInt("/sys/class/power_supply/primary_chg/online", &readings.online);
+        }
+        if (!ReadSysfsString(kChargerUsbTypePath, &readings.usbType)) {
+            std::string ptype;
+            if (ReadSysfsString("/sys/class/power_supply/primary_chg/type", &ptype)) {
+                if (ptype == "USB_DCP") readings.usbType = "[DCP]";
+                else if (ptype == "USB_CDP") readings.usbType = "[CDP]";
+                else if (ptype == "USB_PD") readings.usbType = "[PD]";
+                else if (ptype == "USB") readings.usbType = "[SDP]";
+            }
+        }
+        if (!ReadSysfsString(kTatChgTypePath, &readings.vendorType)) {
+            int32_t dvchg_online = 0;
+            std::string chg_mode;
+            ReadSysfsInt("/sys/class/power_supply/primary_dvchg/online", &dvchg_online);
+            ReadSysfsString("/sys/devices/platform/charger/Charging_mode", &chg_mode);
+            if (dvchg_online == 1 || chg_mode == "P5" || chg_mode == "P5P") {
+                readings.vendorType = "RFC";
+            }
+        }
         ReadSysfsInt(kChargerVoltageMaxPath, &readings.maxVoltageUv);
-        ReadSysfsInt(kChargerCurrentMaxPath, &readings.maxCurrentUa);
-        ReadSysfsInt(kChargerInputLimitPath, &readings.inputLimitUa);
+        if (!ReadSysfsInt(kChargerCurrentMaxPath, &readings.maxCurrentUa)) {
+            ReadSysfsInt("/sys/class/power_supply/primary_chg/constant_charge_current",
+                         &readings.maxCurrentUa);
+        }
+        if (!ReadSysfsInt(kChargerInputLimitPath, &readings.inputLimitUa)) {
+            ReadSysfsInt("/sys/class/power_supply/primary_chg/input_current_limit",
+                         &readings.inputLimitUa);
+        }
         ReadSysfsInt(kAdcChargerVoltagePath, &readings.vbusMv);
 
         kj7::ChargingInfo charging{

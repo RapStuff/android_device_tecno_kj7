@@ -1216,3 +1216,31 @@ on property:persist.vendor.swapfile_enable=true && property:ro.vendor.memfusion2
 on property:vendor.all.modules.ready=1
     chmod 0660 /dev/drm_wv
     chown media system /dev/drm_wv
+    chown system camera /dev/camera-isp
+    chown system camera /dev/camera-mem
+    chown system camera /dev/camera-dip
+    chown system camera /dev/camera-fdvt
+    chown system camera /dev/camera-rsc
+    chown system camera /dev/seninf
+    chown system camera /dev/seninf_n3d
+    chown system camera /dev/MAINAF
+    chown system camera /dev/SUBAF
+    chown system camera /dev/MAIN2AF
+    chown system camera /dev/flashlight
+    chown system camera /dev/kd_camera_hw
+    chown system camera /dev/camera_eeprom0
+    chown system camera /dev/camera_eeprom1
+    chmod 0660 /dev/camera-isp
+    chmod 0660 /dev/camera-mem
+    chmod 0660 /dev/camera-dip
+    chmod 0660 /dev/camera-fdvt
+    chmod 0660 /dev/camera-rsc
+    chmod 0660 /dev/seninf
+    chmod 0660 /dev/seninf_n3d
+    chmod 0660 /dev/MAINAF
+    chmod 0660 /dev/SUBAF
+    chmod 0660 /dev/MAIN2AF
+    chmod 0660 /dev/flashlight
+    chmod 0660 /dev/kd_camera_hw
+    chmod 0660 /dev/camera_eeprom0
+    chmod 0660 /dev/camera_eeprom1
