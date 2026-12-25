@@ -157,6 +157,7 @@ allow pnpmgr sysfs:file r_file_perms;
 allow pnpmgr proc_cgroups:file r_file_perms;
 allow pnpmgr cgroup:file r_file_perms;
 allow pnpmgr sysfs_fpsgo:dir search;
+allow pnpmgr sysfs_fpsgo:file r_file_perms;
 dontaudit pnpmgr sysfs:file write;
 dontaudit pnpmgr property_socket:sock_file write;
 dontaudit stflashtool nfc_prop:file r_file_perms;
@@ -166,6 +167,7 @@ allow tran_tinymix audio_device:dir search;
 allow tran_tinymix audio_device:chr_file rw_file_perms;
 allow hal_audio_default audio_device:chr_file rw_file_perms;
 set_prop(vendor_init, vendor_tran_camera_prop)
+set_prop(vendor_init, vendor_tran_midtest_prop)
 add_service(pnpmgr, pnpmgr_service)
 allow tranradionet devpts:chr_file rw_file_perms;
 binder_use(tranradionet)
