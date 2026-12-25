@@ -9,4 +9,20 @@
 
     <!-- Default Mobile Hotspot SSID matching PRODUCT_MODEL -->
     <string name="wifi_tether_configure_ssid_default" translatable="false">Tecno Spark 20 Pro+</string>
+
+    <!-- Enable 5GHz band, SoftAp 5GHz, ACS, 802.11ac, SAE/H2E matching stock KJ7 -->
+    <bool translatable="false" name="config_wifi5ghzSupport">true</bool>
+    <bool translatable="false" name="config_wifiSoftap5ghzSupported">true</bool>
+    <bool translatable="false" name="config_wifi_softap_acs_supported">true</bool>
+    <bool translatable="false" name="config_wifi_softap_ieee80211ac_supported">true</bool>
+    <bool translatable="false" name="config_wifi_softap_sae_supported">true</bool>
+    <bool translatable="false" name="config_wifiSaeH2eSupported">true</bool>
+    <bool translatable="false" name="config_wifi_background_scan_support">true</bool>
+    <bool translatable="false" name="config_wifi_connected_mac_randomization_supported">true</bool>
+    <bool translatable="false" name="config_wifi_fast_bss_transition_enabled">true</bool>
+    <bool translatable="false" name="config_wifi_p2p_mac_randomization_supported">true</bool>
+    <bool translatable="false" name="config_wifiSoftapResetMaxClientSettingConfig">false</bool>
+    <string translatable="false" name="config_wifiSoftap2gChannelList">1-13</string>
+    <string translatable="false" name="config_wifiSoftap5gChannelList">36,38,40,42,44,46,48,149,153,157,161,165</string>
+    <string translatable="false" name="config_wifi_tcp_buffers">1730560,3461120,6922240,524288,1048576,4525824</string>
 </resources>
