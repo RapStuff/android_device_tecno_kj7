@@ -1,2 +1,4 @@
 allow hal_power_default proc_gesture_function:dir search;
 allow hal_power_default proc_gesture_function:file rw_file_perms;
+allow hal_power_default sysfs_ged:dir search;
+allow hal_power_default sysfs_ged:file rw_file_perms;

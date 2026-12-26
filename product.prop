@@ -1,2 +1,4 @@
 ro.product.marketname=TECNO SPARK 20 Pro+
 ro.usb.uvc.enabled=true
+dalvik.vm.usap_pool_enabled=true
+dalvik.vm.usap_refill_threshold=1

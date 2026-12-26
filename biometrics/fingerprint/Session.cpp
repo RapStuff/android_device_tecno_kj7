@@ -48,7 +48,7 @@ constexpr uint16_t kKeyFod249 = 249;
 // Calibrated optical sensor area (1080x2436)
 constexpr int32_t kFodCenterX = 540;
 constexpr int32_t kFodCenterY = 2204;
-constexpr int32_t kFodTouchRadiusSq = 120 * 120;
+constexpr int32_t kFodTouchRadiusSq = 180 * 180;
 
 void onClientDeath(void* cookie) {
     auto* session = static_cast<Session*>(cookie);
@@ -243,7 +243,8 @@ bool Session::enableHbmAndWait(int32_t timeoutMs) {
             }
             // MediaTek tran_lcm_hbm_set returns 0xFA when panel is asleep or in DRM doze
             // (dsi->is_doze == true). Ensure the display exits doze/sleep to allow HBM.
-            if (!wakeTriggered && state.find("0xFA") != std::string::npos) {
+            if (!wakeTriggered && state.find("0xFA") != std::string::npos &&
+                (!isDisplayDpmsOn() || mScreenState.load(std::memory_order_acquire) != 1)) {
                 wakeTriggered = true;
                 wakeDisplayPipeline();
             }
@@ -592,10 +593,12 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int3
     ALOGI("onPointerDown(%d, %d) -> enabling HBM and triggering Silead capture", x, y);
     mCb->onAcquired(AcquiredInfo::START, 0);
 
-    const int32_t hbmWaitMs = (mScreenState.load(std::memory_order_acquire) == 1) ? 250 : 800;
-    enableHbmAndWait(hbmWaitMs);
-    if (!mFingerDown.load(std::memory_order_acquire) || !mActive.load(std::memory_order_acquire)) {
+    const int32_t hbmWaitMs = (mScreenState.load(std::memory_order_acquire) == 1) ? 500 : 800;
+    const bool hbmReady = enableHbmAndWait(hbmWaitMs);
+    if (!hbmReady || !mFingerDown.load(std::memory_order_acquire) ||
+        !mActive.load(std::memory_order_acquire)) {
         setHbm(false);
+        mFingerDown.store(false, std::memory_order_release);
         return ndk::ScopedAStatus::ok();
     }
 
