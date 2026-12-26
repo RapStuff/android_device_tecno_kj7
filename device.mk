@@ -265,7 +265,7 @@ PRODUCT_PACKAGES += \
     init.mtkgki.rc \
     init.insmod.sh \
     init.insmod.mt6789.cfg \
-    init.kj7-612.rc \
+    init.kj7.rc \
     init.project.rc \
     init.sensor_2_0.rc \
     init.stnfc.rc \

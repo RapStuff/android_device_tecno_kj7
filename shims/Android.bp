@@ -14,3 +14,16 @@ cc_library_shared {
     compile_multilib: "64",
     vendor: true,
 }
+
+cc_library_shared {
+    name: "libr54shim",
+    vendor: true,
+    compile_multilib: "64",
+    stl: "none",
+    srcs: ["libr54shim.c"],
+    shared_libs: ["liblog"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

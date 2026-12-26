@@ -119,8 +119,8 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
-    name: "init.kj7-612.rc",
-    src: "etc/init.kj7-612.rc",
+    name: "init.kj7.rc",
+    src: "etc/init.kj7.rc",
     sub_dir: "init/hw",
     vendor: true,
 }

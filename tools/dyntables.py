@@ -8,10 +8,10 @@
 #   tools/dyntables.py <dir|file>...     scan; exit 1 if any table pointer is stale
 #   import dyntables; dyntables.repair(path)   (extract-files.py's last fixup on every ELF)
 #
-# WHY: patchelf grows .dynstr for a longer NEEDED/SONAME (every `-hot60` / `-stock` rename),
+# WHY: patchelf grows .dynstr for a longer NEEDED/SONAME (every `-v35` / `-stock` rename),
 # moves the sections in front of it to a new segment and fills their old bytes with 'X'. It
 # rewrites the dynamic tags it knows -- and Android's own DT_ANDROID_RELR (0x6fffe000) is not
-# one of them. PixelOS build 6: android.hardware.graphics.common@1.1-hot60.so kept
+# one of them. PixelOS build 6: android.hardware.graphics.common@1.1-v35.so kept
 # DT_ANDROID_RELR = 0x3b8 (now 'XXXXXXXX') while .relr.dyn sat at 0x20000; the linker applied
 # 0x5858585858585858 + load bias as relocation targets and every process loading the lib died
 # in soinfo::relocate() (zygote's mapper preload, composer, allocator, c2, camera, NN shim).

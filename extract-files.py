@@ -563,8 +563,8 @@ blob_fixups: blob_fixups_user_type = {
         .binary_regex_replace(b'system/vendor', b'vendor'),
 }  # fmt: skip
 
-# ---- 6.12 / 64-bit-only bridge (HOT 60 Pro+ + KJ7 stock 64-bit fixups) ----
-HOT60_LIST = 'proprietary-files-hot60.txt'
+# ---- 6.12 / 64-bit-only bridge (API 35 / Linux 6.12 compat + KJ7 stock 64-bit fixups) ----
+V35_LIST = 'proprietary-files-v35.txt'
 
 def list_destinations(name: str) -> set:
     out = set()
@@ -578,13 +578,13 @@ def list_destinations(name: str) -> set:
             out.add(dst or src)
     return out
 
-HOT60_DSTS = list_destinations(HOT60_LIST)
+V35_DSTS = list_destinations(V35_LIST)
 
-# Remove 32-bit paths, removed 32-bit binaries, and old 5.10 fixups for HOT60_DSTS
+# Remove 32-bit paths, removed 32-bit binaries, and old 5.10 fixups for V35_DSTS
 def _keep_key(k: str) -> bool:
     if k.startswith('vendor/lib/'):
         return False
-    if k in HOT60_DSTS:
+    if k in V35_DSTS:
         return False
     if k in (
         'vendor/bin/nfcstackp-vendor',
@@ -655,7 +655,7 @@ def per_file(existing: dict, additions: list) -> dict:
                 flat[item] = fx
     return flat
 
-HOT60_RENAMED = (
+V35_RENAMED = (
     'android.frameworks.sensorservice-V1-ndk',
     'android.hardware.common-V2-ndk',
     'android.hardware.common.fmq-V1-ndk',
@@ -692,7 +692,7 @@ HOT60_RENAMED = (
     'libgrallocusage',
     'libtinyxml2',
 )
-RENAMED = {n: n + '-hot60' for n in HOT60_RENAMED}
+RENAMED = {n: n + '-v35' for n in V35_RENAMED}
 
 def repoint_renamed(ctx, file, file_path: str, *args, **kwargs):
     with open(file_path, 'rb') as f:
@@ -702,7 +702,7 @@ def repoint_renamed(ctx, file, file_path: str, *args, **kwargs):
         f.seek(0)
         libs = list(ELFFile(f).get_libs())
     todo = [(l, RENAMED[l[:-3]] + '.so') for l in libs if l.endswith('.so') and l[:-3] in RENAMED]
-    if file.dst not in HOT60_DSTS:
+    if file.dst not in V35_DSTS:
         if 'libdpframework.so' in libs:
             todo.append(('libdpframework.so', 'libdpfw_kj7cam.so'))
         if 'libaiselector.so' in libs:
@@ -720,7 +720,7 @@ def android_tables_follow_sections(ctx, file, file_path: str, *args, **kwargs):
         print(f'{file.dst}: {change}')
 
 ALL_ELF_DSTS = sorted(
-    d for n in ('proprietary-files.txt', HOT60_LIST)
+    d for n in ('proprietary-files.txt', V35_LIST)
     for d in list_destinations(n)
     if d.endswith('.so') or '/bin/' in d
 )
@@ -728,7 +728,7 @@ ALL_ELF_DSTS = sorted(
 KJ7_612_FIXUPS = [
     ('vendor/lib64/libdpfw_kj7cam.so', blob_fixup().fix_soname()),
     ('vendor/lib64/libaisel_kj7c.so', blob_fixup().fix_soname()),
-    # HOT60's libmtkcam_grallocutils.so asks for common-V5-ndk; 6.12 vendor carries V6-ndk-hot60
+    # API 35 libmtkcam_grallocutils.so asks for common-V5-ndk; 6.12 vendor carries V6-ndk-v35
     ('vendor/lib64/mt6789/libmtkcam_grallocutils.so',
      blob_fixup().replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V6-ndk.so')),
     # Patch thermal_core to ignore 5.10 uname check on 6.12
@@ -754,9 +754,9 @@ KJ7_612_FIXUPS = [
      blob_fixup()
      .regex_replace(r'\n\s*interface aidl vendor\.mediatek\.hardware\.pq_aidl-service', '')
      .regex_replace(r'class main', 'class hal')),
-    # Fix SONAME on -hot60.so and add libshim_bqhelper.so to libcodec2_hidl@1.*-hot60.so
-    *[(f, blob_fixup().fix_soname()) for f in sorted(d for d in HOT60_DSTS if d.endswith('-hot60.so'))],
-    (tuple(f'vendor/lib64/libcodec2_hidl@1.{v}-hot60.so' for v in range(3)),
+    # Fix SONAME on -v35.so and add libshim_bqhelper.so to libcodec2_hidl@1.*-v35.so
+    *[(f, blob_fixup().fix_soname()) for f in sorted(d for d in V35_DSTS if d.endswith('-v35.so'))],
+    (tuple(f'vendor/lib64/libcodec2_hidl@1.{v}-v35.so' for v in range(3)),
      blob_fixup().add_needed('libshim_bqhelper.so')),
     ('vendor/lib64/libgpud.so',
      blob_fixup().remove_needed('android.hardware.graphics.common-V6-ndk.so')),
@@ -778,7 +778,7 @@ module = ExtractUtilsModule(
     lib_fixups=lib_fixups,
     namespace_imports=namespace_imports,
 )
-module.add_proprietary_file(HOT60_LIST)
+module.add_proprietary_file(V35_LIST)
 
 if __name__ == '__main__':
     utils = ExtractUtils.device(module)
