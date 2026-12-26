@@ -82,7 +82,7 @@ bool readFtsGesturePoint(int32_t* outX, int32_t* outY) {
     if (comma == std::string::npos) return false;
     *outX = std::atoi(coords.substr(0, comma).c_str());
     *outY = std::atoi(coords.substr(comma + 1).c_str());
-    return true;
+    return (*outX > 0 && *outY > 0);
 }
 
 bool isInsideFodArea(int32_t x, int32_t y) {
@@ -243,8 +243,7 @@ bool Session::enableHbmAndWait(int32_t timeoutMs) {
             }
             // MediaTek tran_lcm_hbm_set returns 0xFA when panel is asleep or in DRM doze
             // (dsi->is_doze == true). Ensure the display exits doze/sleep to allow HBM.
-            if (!wakeTriggered && state.find("0xFA") != std::string::npos &&
-                (!isDisplayDpmsOn() || mScreenState.load(std::memory_order_acquire) != 1)) {
+            if (!wakeTriggered && state.find("0xFA") != std::string::npos) {
                 wakeTriggered = true;
                 wakeDisplayPipeline();
             }
