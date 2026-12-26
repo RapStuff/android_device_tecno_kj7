@@ -1,0 +1,2 @@
+# Allow apps to read MediaTek SoC model properties (matches stock)
+get_prop(appdomain, vendor_mtk_soc_prop)
