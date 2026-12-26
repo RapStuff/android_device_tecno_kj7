@@ -24,3 +24,18 @@ Camera  | 108 MP wide camera, 2 MP macro camera, auxiliary lens, Quad-LED flash 
 ## Device picture
 
 ![TECNO Spark 20 Pro+](https://fdn2.gsmarena.com/vv/pics/tecno/tecno-spark-20-pro-plus-1.jpg)
+
+## Repositories (Linux 6.12)
+
+Path | Repository | Branch
+----:|:-----------|:------
+`device/tecno/kj7` | `RapStuff/android_device_tecno_kj7` | `Shinkai-6.12`
+`device/tecno/kj7-kernel` | `RapStuff/android_device_tecno_kj7-kernel` | `lineage-24.0-6.12`
+`vendor/tecno/kj7` | `RapStuff/android_vendor_tecno_kj7` | `lineage-24.0-6.12`
+`kernel/tecno/mt6789` | `RapStuff/android_kernel_tecno_mt6789` | `lineage-24.0-6.12`
+`kernel/tecno/kj7-modules` | `RapStuff/device_tecno_kj7-kernel-modules-6.12` | `lineage-24.0-6.12`
+
+## License
+
+This device configuration is licensed under the Apache License, Version 2.0.
+See [`LICENSE`](LICENSE) for the full license text.
