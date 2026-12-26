@@ -30,3 +30,9 @@ ro.vendor.tran.midtest.rfc_charge_support     u:object_r:vendor_tran_midtest_pro
 # DTS Audio
 ro.vendor.dts.                                u:object_r:vendor_dts_prop:s0
 vendor.dts.audio.                             u:object_r:vendor_dts_prop:s0
+
+# Ultrasound Proximity (Elliptic Labs)
+vendor.audio.ultrasound.mode                  u:object_r:vendor_duke_ultrasound_prop:s0
+vendor.ultrasound.fold.status                 u:object_r:vendor_duke_ultrasound_prop:s0
+vendor.elliptic.incall                        u:object_r:vendor_duke_ultrasound_prop:s0
+vendor.audio.digitalheadset.plugin            u:object_r:vendor_duke_ultrasound_prop:s0

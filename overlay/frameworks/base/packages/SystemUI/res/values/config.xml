@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- KJ7 has no physical IR proximity sensor; use stk35f62_als light sensor for Pocket Mode -->
-    <string name="proximity_sensor_type" translatable="false">android.sensor.light</string>
-    <item name="proximity_sensor_threshold" translatable="false" format="float" type="dimen">0.5</item>
-    <item name="proximity_sensor_threshold_latch" translatable="false" format="float" type="dimen">1.0</item>
-</resources>
