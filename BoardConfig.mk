@@ -19,6 +19,7 @@ AB_OTA_UPDATER := true
 AB_OTA_PARTITIONS += \
     boot \
     dtbo \
+    init_boot \
     lk \
     odm_dlkm \
     product \
@@ -48,6 +49,7 @@ BOARD_MKBOOTIMG_ARGS := \
     --ramdisk_offset 0x66f00000 \
     --tags_offset 0x47c80000 \
     --dtb_offset 0x47c80000
+BOARD_MKBOOTIMG_INIT_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_PREBUILT_DTBIMAGE_DIR := $(KJ7_KERNEL_PATH)/dtb
 BOARD_PREBUILT_DTBOIMAGE := $(KJ7_KERNEL_PATH)/dtbo.img
@@ -55,6 +57,7 @@ BOARD_PREBUILT_DTBOIMAGE := $(KJ7_KERNEL_PATH)/dtbo.img
 include $(KJ7_KERNEL_PATH)/modules.mk
 
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
+BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_DTBOIMG_PARTITION_SIZE := 8388608
 BOARD_FLASH_BLOCK_SIZE := 262144
@@ -95,8 +98,8 @@ TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/recovery.fstab
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 
 # prebuilt-images/lk.img carries Fenrir (Verified Boot green/locked state while
-# keeping physical seccfg unlocked) + Tachikoma, paired with vbmeta --flags 3
-# so custom/release builds pass without enforcing AVB dm-verity.
+# keeping physical seccfg unlocked) + Tachikoma + lk-init-boot, paired with
+# vbmeta --flags 3 so custom/release builds pass without enforcing AVB dm-verity.
 KJ7_AVB_KEY ?= external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_ENABLE := true
 BOARD_AVB_ALGORITHM := SHA256_RSA2048
