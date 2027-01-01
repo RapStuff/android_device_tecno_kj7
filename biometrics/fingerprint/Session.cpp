@@ -310,8 +310,43 @@ void Session::startScreenOffMonitor() {
         int fd = -1;
         int32_t curX = -1;
         int32_t curY = -1;
+        int32_t downX = kFodCenterX;
+        int32_t downY = kFodCenterY;
         bool monitorDown = false;
+        bool monitorOwnedDown = false;
+        bool pendingBtnTouch = false;
         auto lastDownTime = std::chrono::steady_clock::now();
+
+        auto triggerScreenOffFod = [&](uint16_t code, int32_t tx, int32_t ty) {
+            if (!isInsideFodArea(tx, ty)) return;
+            // In AOD/Doze, DRM DPMS stays "On" while dsi->is_doze is true,
+            // causing lcm_hbm_state to reject with 0xFA until woken to awake.
+            if (!isDisplayDpmsOn() ||
+                mScreenState.load(std::memory_order_acquire) != 1) {
+                wakeDisplayPipeline();
+            }
+            acquireFodWakelock(true);
+            monitorDown = true;
+            monitorOwnedDown = false;
+            downX = tx;
+            downY = ty;
+            lastDownTime = std::chrono::steady_clock::now();
+            mScreenOffFodPending.store(true, std::memory_order_release);
+            ALOGI("Screen-off FOD touch key=%u at (%d,%d) state=%d -> waking display",
+                  code, tx, ty, mScreenState.load(std::memory_order_acquire));
+        };
+
+        auto releaseMonitorDown = [&](bool notifyUp) {
+            mScreenOffFodPending.store(false, std::memory_order_release);
+            const bool owned = monitorOwnedDown;
+            monitorDown = false;
+            monitorOwnedDown = false;
+            if (notifyUp && owned) {
+                onPointerUp(0);
+            }
+            acquireFodWakelock(false);
+        };
+
         while (!mMonitorStop.load(std::memory_order_acquire) && !isClosed()) {
             if (fd < 0) {
                 fd = openFodInputFd();
@@ -330,10 +365,13 @@ void Session::startScreenOffMonitor() {
                             curX = (ev.value > 1080) ? (ev.value / 16) : ev.value;
                         } else if (ev.code == ABS_MT_POSITION_Y) {
                             curY = (ev.value > 2436) ? (ev.value / 16) : ev.value;
-                        } else if (ev.code == ABS_MT_TRACKING_ID && ev.value == -1 && monitorDown) {
-                            monitorDown = false;
-                            onPointerUp(0);
-                            acquireFodWakelock(false);
+                        } else if (ev.code == ABS_MT_TRACKING_ID && ev.value == -1) {
+                            pendingBtnTouch = false;
+                            curX = -1;
+                            curY = -1;
+                            if (monitorDown) {
+                                releaseMonitorDown(true);
+                            }
                         }
                     } else if (ev.type == EV_KEY) {
                         if ((ev.code == kKeyFod249 || ev.code == kFodKeycode ||
@@ -348,48 +386,67 @@ void Session::startScreenOffMonitor() {
                                     ty = kFodCenterY;
                                 }
                             }
-                            if (isInsideFodArea(tx, ty)) {
-                                // In AOD/Doze, DRM DPMS stays "On" while dsi->is_doze is true,
-                                // causing lcm_hbm_state to reject with 0xFA until woken to awake.
-                                if (!isDisplayDpmsOn() ||
-                                    mScreenState.load(std::memory_order_acquire) != 1) {
-                                    wakeDisplayPipeline();
-                                }
-                                acquireFodWakelock(true);
-                                ALOGI("Screen-off FOD touch key=%u at (%d,%d)", ev.code, tx, ty);
-                                monitorDown = true;
-                                lastDownTime = std::chrono::steady_clock::now();
-                                onPointerDown(0, tx, ty, 0.0f, 0.0f);
-                            }
+                            triggerScreenOffFod(ev.code, tx, ty);
+                        } else if (ev.code == BTN_TOUCH && ev.value == 1 &&
+                                   mActive.load(std::memory_order_acquire) &&
+                                   mScreenState.load(std::memory_order_acquire) != 1 &&
+                                   !monitorDown) {
+                            pendingBtnTouch = true;
                         } else if ((ev.code == BTN_TOUCH || ev.code == kKeyFod249) &&
                                    ev.value == 0) {
+                            pendingBtnTouch = false;
                             curX = -1;
                             curY = -1;
                             if (monitorDown) {
-                                monitorDown = false;
-                                onPointerUp(0);
-                                acquireFodWakelock(false);
+                                releaseMonitorDown(true);
                             }
+                        }
+                    } else if (ev.type == EV_SYN && ev.code == SYN_REPORT && pendingBtnTouch) {
+                        pendingBtnTouch = false;
+                        if (curX >= 0 && curY >= 0 && mActive.load(std::memory_order_acquire) &&
+                            mScreenState.load(std::memory_order_acquire) != 1 && !monitorDown) {
+                            triggerScreenOffFod(BTN_TOUCH, curX, curY);
                         }
                     }
                 }
             }
-            if (monitorDown && !mFingerDown.load(std::memory_order_acquire)) {
-                monitorDown = false;
-                acquireFodWakelock(false);
-            } else if (monitorDown &&
-                       std::chrono::duration_cast<std::chrono::milliseconds>(
-                               std::chrono::steady_clock::now() - lastDownTime)
-                                       .count() >= 1500) {
-                ALOGW("Screen-off FOD monitor watchdog timeout -> forcing pointerUp");
-                monitorDown = false;
-                onPointerUp(0);
-                acquireFodWakelock(false);
+            if (monitorDown) {
+                const auto elapsedMs =
+                        std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::steady_clock::now() - lastDownTime)
+                                .count();
+                if (mScreenOffFodPending.load(std::memory_order_acquire)) {
+                    if (!mActive.load(std::memory_order_acquire)) {
+                        releaseMonitorDown(false);
+                    } else if (mFingerDown.load(std::memory_order_acquire)) {
+                        // SystemUI took over via onPointerDownWithContext().
+                        mScreenOffFodPending.store(false, std::memory_order_release);
+                        monitorOwnedDown = false;
+                    } else if (elapsedMs >= 250 ||
+                               mUiReady.load(std::memory_order_acquire)) {
+                        mScreenOffFodPending.store(false, std::memory_order_release);
+                        monitorOwnedDown = true;
+                        auto self = ref<Session>();
+                        const int32_t tx = downX;
+                        const int32_t ty = downY;
+                        std::thread([self, tx, ty]() {
+                            if (!self->isClosed()) {
+                                self->onPointerDown(0, tx, ty, 0.0f, 0.0f);
+                            }
+                        }).detach();
+                    }
+                } else if (monitorOwnedDown && !mFingerDown.load(std::memory_order_acquire)) {
+                    releaseMonitorDown(false);
+                } else if (!monitorOwnedDown && !mFingerDown.load(std::memory_order_acquire)) {
+                    releaseMonitorDown(false);
+                } else if (elapsedMs >= 2000) {
+                    ALOGW("Screen-off FOD monitor watchdog timeout -> releasing");
+                    releaseMonitorDown(true);
+                }
             }
         }
         if (monitorDown) {
-            onPointerUp(0);
-            acquireFodWakelock(false);
+            releaseMonitorDown(true);
         }
         if (fd >= 0) ::close(fd);
     });
@@ -435,6 +492,7 @@ ndk::ScopedAStatus Session::enroll(const keymaster::HardwareAuthToken& hat,
 
     mStepCaptured.store(false, std::memory_order_release);
     mFingerDown.store(false, std::memory_order_release);
+    mScreenOffFodPending.store(false, std::memory_order_release);
     mSavedEnrollFid.store(0, std::memory_order_release);
     mActive.store(true, std::memory_order_release);
 
@@ -457,6 +515,8 @@ ndk::ScopedAStatus Session::authenticate(int64_t operationId,
                                          std::shared_ptr<common::ICancellationSignal>* out) {
     mStepCaptured.store(false, std::memory_order_release);
     mFingerDown.store(false, std::memory_order_release);
+    mUiReady.store(false, std::memory_order_release);
+    mScreenOffFodPending.store(false, std::memory_order_release);
     if (!checkSensorLockout()) {
         armFodGesture(true);
         mActive.store(true, std::memory_order_release);
@@ -587,6 +647,7 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int3
     if (mFingerDown.exchange(true, std::memory_order_acq_rel)) {
         return ndk::ScopedAStatus::ok();
     }
+    mScreenOffFodPending.store(false, std::memory_order_release);
     mStepCaptured.store(false, std::memory_order_release);
 
     ALOGI("onPointerDown(%d, %d) -> enabling HBM and triggering Silead capture", x, y);
@@ -599,6 +660,21 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int3
         setHbm(false);
         mFingerDown.store(false, std::memory_order_release);
         return ndk::ScopedAStatus::ok();
+    }
+
+    // Wait briefly for SystemUI to finish drawing the optical illumination circle
+    // when waking from screen-off before triggering Silead capture.
+    if (!mUiReady.load(std::memory_order_acquire)) {
+        auto uiDeadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(60);
+        while (!mUiReady.load(std::memory_order_acquire) &&
+               std::chrono::steady_clock::now() < uiDeadline) {
+            if (!mFingerDown.load(std::memory_order_acquire) ||
+                !mActive.load(std::memory_order_acquire)) {
+                setHbm(false);
+                return ndk::ScopedAStatus::ok();
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
     }
 
     // Brief settle for CMOS exposure uniformity after HBM activation.
@@ -614,6 +690,8 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int3
 
 ndk::ScopedAStatus Session::onPointerUp(int32_t /*pointerId*/) {
     const bool wasDown = mFingerDown.exchange(false, std::memory_order_acq_rel);
+    mUiReady.store(false, std::memory_order_release);
+    mScreenOffFodPending.store(false, std::memory_order_release);
     mStepCaptured.store(false, std::memory_order_release);
     ALOGI("onPointerUp(wasDown=%d, active=%d)", wasDown ? 1 : 0,
           mActive.load(std::memory_order_acquire) ? 1 : 0);
@@ -623,6 +701,7 @@ ndk::ScopedAStatus Session::onPointerUp(int32_t /*pointerId*/) {
 }
 
 ndk::ScopedAStatus Session::onUiReady() {
+    mUiReady.store(true, std::memory_order_release);
     sendVendorCmd(kCmdSileadUiReady, 1);
     return ndk::ScopedAStatus::ok();
 }
@@ -672,8 +751,11 @@ ndk::ScopedAStatus Session::onContextChanged(const common::OperationContext& con
     }
     if (newState != 0) {
         sendVendorCmd(kCmdSileadUiReady, 1);
-    } else if (!mFingerDown.load(std::memory_order_acquire)) {
-        setHbm(false);
+    } else {
+        mUiReady.store(false, std::memory_order_release);
+        if (!mFingerDown.load(std::memory_order_acquire)) {
+            setHbm(false);
+        }
     }
     if (isAodOrOff && mActive.load(std::memory_order_acquire)) {
         armFodGesture(true);
@@ -692,6 +774,8 @@ ndk::ScopedAStatus Session::setIgnoreDisplayTouches(bool /*shouldIgnore*/) {
 ndk::ScopedAStatus Session::cancel() {
     mActive.store(false, std::memory_order_release);
     mFingerDown.store(false, std::memory_order_release);
+    mUiReady.store(false, std::memory_order_release);
+    mScreenOffFodPending.store(false, std::memory_order_release);
     mStepCaptured.store(false, std::memory_order_release);
     setHbm(false);
     syncFingerUp();
@@ -715,6 +799,8 @@ ndk::ScopedAStatus Session::close() {
         stopScreenOffMonitor();
         const bool wasActive = mActive.exchange(false, std::memory_order_acq_rel);
         mFingerDown.store(false, std::memory_order_release);
+        mUiReady.store(false, std::memory_order_release);
+        mScreenOffFodPending.store(false, std::memory_order_release);
         setHbm(false);
         syncFingerUp();
         sendVendorCmd(kCmdSileadUiReady, 0);
@@ -834,6 +920,7 @@ void Session::notify(const fingerprint_msg_t* msg) {
         case FINGERPRINT_ERROR: {
             mActive.store(false, std::memory_order_release);
             mFingerDown.store(false, std::memory_order_release);
+            mScreenOffFodPending.store(false, std::memory_order_release);
             setHbm(false);
             syncFingerUp();
             sendVendorCmd(kCmdSileadUiReady, 0);
@@ -890,6 +977,7 @@ void Session::notify(const fingerprint_msg_t* msg) {
         }
         case FINGERPRINT_AUTHENTICATED: {
             mFingerDown.store(false, std::memory_order_release);
+            mScreenOffFodPending.store(false, std::memory_order_release);
             setHbm(false);
             syncFingerUp();
             const int32_t fid = static_cast<int32_t>(msg->data.authenticated.finger.fid);

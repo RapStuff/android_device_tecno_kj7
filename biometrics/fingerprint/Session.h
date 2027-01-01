@@ -102,11 +102,13 @@ class Session : public BnSession {
     std::atomic<bool> mClosed{false};
     std::atomic<bool> mActive{false};
     std::atomic<bool> mFingerDown{false};
+    std::atomic<bool> mUiReady{false};
+    std::atomic<bool> mScreenOffFodPending{false};
     std::atomic<bool> mStepCaptured{false};
     std::atomic<bool> mEnumCompleted{false};
     std::atomic<bool> mRemovePending{false};
     std::atomic<int32_t> mSavedEnrollFid{0};
-    std::atomic<int32_t> mScreenState{1};  // 1 = awake, 0 = off/doze
+    std::atomic<int32_t> mScreenState{1};  // 1 = awake, 2 = AOD, 0 = off
     std::atomic<bool> mIsLockoutTimerStarted{false};
     std::atomic<bool> mIsLockoutTimerAborted{false};
 
