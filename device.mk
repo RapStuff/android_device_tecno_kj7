@@ -50,7 +50,6 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio-impl \
     audio.r_submix.default \
     audio.usb.default \
-    libaudiofoundation.vendor \
     libbluetooth_audio_session \
     libbluetooth_audio_session_aidl \
     libalsautils \
